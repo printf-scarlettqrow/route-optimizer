@@ -210,6 +210,15 @@ def migrate_stop_communes(connection):
     )
 
 
+def migrate_comparison_approach(connection):
+    """Databases from before the two-school strategy was saved get the column, empty."""
+    if "enfoque" not in table_columns(connection, "comparacion_actual"):
+        connection.execute(
+            "ALTER TABLE comparacion_actual ADD COLUMN enfoque TEXT "
+            "CHECK (enfoque IS NULL OR enfoque IN ('CF', 'F', 'Seq1', 'Seq2'))"
+        )
+
+
 def migrate_database(source_data_dir):
     """Bring the database opened by the current app up to the current schema."""
     workbook_file = source_data_dir / "rutas.xlsx"
@@ -224,3 +233,4 @@ def migrate_database(source_data_dir):
     with transaction() as connection:
         migrate_route_communes(connection)
         migrate_stop_communes(connection)
+        migrate_comparison_approach(connection)

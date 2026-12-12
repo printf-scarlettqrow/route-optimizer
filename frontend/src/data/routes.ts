@@ -14,7 +14,7 @@ import type {
 } from '../types/routes';
 import type { ComunaCode } from '../types/dashboard';
 
-async function send<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
+async function send<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -167,11 +167,38 @@ type ApiPreview = ApiRouteResult & {
   approaches: ApiApproach[];
 };
 
-const approachDescriptions: Record<string, string> = {
-  'schools-last': 'Deja ambos colegios entre las últimas visitas.',
-  flexible: 'Permite intercalar colegios y grupos de paradas.',
-  sequential: 'Atiende cada colegio por separado; visita las paradas compartidas en ambas fases.',
+/** The two-school strategies by solver code; Seq1 and Seq2 differ only in which school goes first. */
+const sequential = {
+  label: 'Un colegio y luego el otro',
+  description:
+    'Lleva primero a los estudiantes de un colegio y después a los del otro, partiendo por el que más convenga.',
 };
+export const twoSchoolApproaches: Record<string, { label: string; description: string }> = {
+  CF: {
+    label: 'Colegios al final',
+    description: 'Recoge a todos los estudiantes y deja los dos colegios al final.',
+  },
+  F: {
+    label: 'Orden flexible',
+    description: 'Puede pasar por un colegio a mitad de camino si eso acorta el recorrido.',
+  },
+  Seq1: sequential,
+  Seq2: sequential,
+};
+
+export type SavedRouteApproach = { enfoque: string; distanceKm: number | null; error: string | null };
+
+/** Distance of each two-school strategy for a saved route, solved on the spot; nothing is saved. */
+export async function getRouteApproaches(code: string): Promise<SavedRouteApproach[]> {
+  const { approaches } = await send<{
+    approaches: { enfoque: string; distancia_km: number | null; error: string | null }[];
+  }>(`/api/routes/${encodeURIComponent(code)}/approaches`, 'GET');
+  return approaches.map((item) => ({
+    enfoque: item.enfoque,
+    distanceKm: item.distancia_km,
+    error: item.error,
+  }));
+}
 
 function visitsByParadaId(draft: CreateRouteDraft) {
   const visits = new Map<number, RouteVisit>();
@@ -323,8 +350,8 @@ export async function previewRoute(
     : null;
   const approaches: RouteApproachResult[] = result.approaches.map((candidate) => ({
     id: candidate.id,
-    label: candidate.label,
-    description: approachDescriptions[candidate.id] ?? '',
+    label: twoSchoolApproaches[candidate.enfoque]?.label ?? candidate.label,
+    description: twoSchoolApproaches[candidate.enfoque]?.description ?? '',
     enfoque: candidate.enfoque,
     fingerprint: candidate.fingerprint,
     status: candidate.status,

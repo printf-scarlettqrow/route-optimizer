@@ -169,6 +169,9 @@ def route_detail(connection, code):
     student_total = route_student_total(
         connection, row["id"], summary["total_students"], school_totals
     )
+    approach = connection.execute(
+        "SELECT enfoque FROM comparacion_actual WHERE recorrido_id = ?", (row["id"],)
+    ).fetchone()
     return {
         "route": {
             "id": row["id"],
@@ -199,4 +202,6 @@ def route_detail(connection, code):
         "distance_optimized_km": summary["distancia_optimizada_km"],
         "original_geometry": geometry_for(original),
         "optimized_geometry": geometry_for(optimized) if optimized else None,
+        # Strategy behind a two-school route's optimized order; None when unknown or one school.
+        "enfoque": approach["enfoque"] if approach else None,
     }

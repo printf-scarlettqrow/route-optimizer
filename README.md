@@ -41,15 +41,20 @@ La lista muestra una tarjeta por ruta, con pestañas por comuna y un buscador po
 1. **Colegios:** uno o dos colegios de destino. Puedes marcar si la ruta permite dos vueltas o requiere auxiliar; son datos informativos y no cambian el cálculo.
 2. **Estudiantes:** «Totales por nivel» (cuántos lleva la ruta) o «Por parada» (cuántos suben en cada parada).
 3. **Paradas:** búscalas en el catálogo, haz clic en el mapa para crear una nueva o impórtalas desde un Excel con «Importar paradas desde Excel». En rutas con dos colegios, indicas a cuál va cada parada.
-4. **Ruta:** la app calcula el orden más corto y lo muestra en el mapa con los km. Con dos colegios compara varias formas de repartir a los estudiantes y propone la más corta. Revisa el resultado y guarda.
+4. **Ruta:** la app calcula el orden más corto y lo muestra en el mapa con los km. Con dos colegios compara tres estrategias y propone la más corta:
+   - **Colegios al final:** recoge a todos y deja los dos colegios al final.
+   - **Orden flexible:** puede pasar por un colegio a mitad de camino si eso acorta el recorrido.
+   - **Un colegio y luego el otro:** lleva primero a los estudiantes de un colegio y después a los del otro, partiendo por el que más convenga.
+
+   Puedes elegir otra estrategia haciendo clic en su barra. Revisa el resultado y guarda.
 
 Si cierras a mitad de camino, el borrador queda guardado: en Rutas aparece «Continuar borrador».
 
-**Ver una ruta.** Haz clic en su tarjeta. Arriba están la distancia optimizada, la del orden ingresado, el ahorro y los estudiantes. Debajo hay tres pestañas:
+**Ver una ruta.** Haz clic en su tarjeta. Arriba están la distancia optimizada, la del orden ingresado, el ahorro y los estudiantes; en rutas de dos colegios también la estrategia usada. Debajo hay tres pestañas:
 
 - **Mapa e itinerario:** el recorrido en el mapa y la lista de paradas. El selector cambia entre el orden optimizado y el ingresado. «Google Maps» abre el recorrido en Google Maps.
 - **Estudiantes:** por nivel y por colegio. En rutas «Por parada», el gráfico **Estudiantes a bordo** muestra cuántos van en el bus en cada parada y cuántos bajan en cada colegio, en el orden elegido en el mapa.
-- **Comparación:** la ruta frente a las demás de su comuna.
+- **Comparación:** en rutas de dos colegios, los km de las tres estrategias junto al orden ingresado, con la estrategia en uso destacada. Debajo, la ruta frente a las demás de su comuna. R-004 es un buen ejemplo: 28,9 km con colegios al final, 27,7 km con un colegio y luego el otro, y 23 km con orden flexible.
 
 **Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
 

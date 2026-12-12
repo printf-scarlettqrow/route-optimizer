@@ -173,8 +173,11 @@ def insert_stop_assignments(connection, route_id, assignments, row_ids):
     )
 
 
-def insert_route_comparison(connection, route_id, preview, row_ids):
-    connection.execute("INSERT INTO comparacion_actual (recorrido_id) VALUES (?)", (route_id,))
+def insert_route_comparison(connection, route_id, preview, row_ids, two_schools=False):
+    connection.execute(
+        "INSERT INTO comparacion_actual (recorrido_id, enfoque) VALUES (?, ?)",
+        (route_id, preview["enfoque"] if two_schools else None),
+    )
     connection.executemany(
         "INSERT INTO comparacion_parada "
         "(recorrido_id, configuracion, posicion, recorrido_parada_id) VALUES (?, ?, ?, ?)",
@@ -198,5 +201,7 @@ def persist_manual_route(connection, data, preview, route_id=None):
     row_ids = insert_route_stops(connection, route_id, preview)
     insert_route_schools(connection, route_id, data, existing_schedules)
     insert_stop_assignments(connection, route_id, preview["assignments"], row_ids)
-    insert_route_comparison(connection, route_id, preview, row_ids)
+    insert_route_comparison(
+        connection, route_id, preview, row_ids, two_schools=len(data["colegio_ids"]) == 2
+    )
     return code

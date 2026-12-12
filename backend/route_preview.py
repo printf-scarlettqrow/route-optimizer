@@ -17,7 +17,7 @@ STALE_PREVIEW_MESSAGE = "La vista previa quedó obsoleta; genere una nueva vista
 APPROACH_STRATEGIES = (
     ("schools-last", "Colegios al final", ("CF",)),
     ("flexible", "Orden flexible", ("F",)),
-    ("sequential", "Secuencial", ("Seq2",)),
+    ("sequential", "Un colegio y luego el otro", ("Seq2",)),
 )
 
 

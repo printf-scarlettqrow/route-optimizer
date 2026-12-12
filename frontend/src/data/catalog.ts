@@ -156,6 +156,7 @@ type ApiRouteDetail = {
   distance_optimized_km: number | null;
   original_geometry: RouteGeometry | null;
   optimized_geometry: RouteGeometry | null;
+  enfoque: string | null;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -273,6 +274,7 @@ function routeDetail(detail: ApiRouteDetail, establishments: Establishment[]): A
     optimalMinutes: null,
     originalGeometry: detail.original_geometry,
     optimalGeometry: detail.optimized_geometry,
+    approach: detail.enfoque,
     waypoints,
     waypointCount: originalWaypoints.length,
     nonSchoolStopCount: originalWaypoints.filter((stop) => !stop.isSchool).length,

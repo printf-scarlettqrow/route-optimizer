@@ -100,7 +100,9 @@ CREATE TABLE distancia_parada (
 
 CREATE TABLE comparacion_actual (
     recorrido_id INTEGER PRIMARY KEY REFERENCES recorrido(id),
-    creada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    creada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- Two-school strategy behind the optimized order (CF, F, Seq1, Seq2); NULL for one school.
+    enfoque TEXT CHECK (enfoque IS NULL OR enfoque IN ('CF', 'F', 'Seq1', 'Seq2'))
 );
 
 CREATE TABLE comparacion_parada (

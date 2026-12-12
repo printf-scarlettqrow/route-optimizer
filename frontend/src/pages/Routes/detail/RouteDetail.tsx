@@ -6,6 +6,7 @@ import { RouteComparisons } from '../lazyComponents';
 import styles from './RouteDetail.module.css';
 import type { RouteMapOrder } from '../types';
 import DeleteRouteDialog from './DeleteRouteDialog';
+import RouteApproaches from './RouteApproaches';
 import RouteHero from './RouteHero';
 import RouteOverview from './RouteOverview';
 import { routeDetailModel } from './routeDetailModel';
@@ -125,9 +126,12 @@ export default function RouteDetail({
         )}
         {tab === 'comparison' &&
           (model.hasOptimalOrder ? (
-            <Suspense fallback={<p role="status">Preparando comparación…</p>}>
-              <RouteComparisons route={route} routes={routes} comunaLabel={comunaLabel} />
-            </Suspense>
+            <>
+              {model.schoolIds.length === 2 && <RouteApproaches route={route} />}
+              <Suspense fallback={<p role="status">Preparando comparación…</p>}>
+                <RouteComparisons route={route} routes={routes} comunaLabel={comunaLabel} />
+              </Suspense>
+            </>
           ) : (
             <p className={styles.notice} role="status">
               Esta ruta aún no tiene un orden óptimo. Al editarla, se calculará nuevamente.

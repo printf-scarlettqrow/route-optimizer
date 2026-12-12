@@ -502,6 +502,25 @@
   background: var(--route-stop-school-2, #b91c1c);
 }
 
+/* Comparison tab: the three two-school strategies above the commune comparison. */
+.approaches {
+  display: grid;
+  gap: 12px;
+  max-width: 960px;
+  margin-bottom: 40px;
+  padding-top: 8px;
+}
+.approaches h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* The wizard truncates descriptions to one line; here there is room to read them whole. */
+.approaches li small {
+  white-space: normal;
+}
+
 /* Students tab: levels and schools side by side. */
 .students {
   display: grid;

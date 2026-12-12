@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.optimizador_rutas import optimizar_recorrido
+from backend.optimizador_rutas import comparar_enfoques, optimizar_recorrido
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,6 +95,38 @@ class RouteOptimizerTests(unittest.TestCase):
         optimizar_recorrido(self.database_path, "TWO")
         self.assertEqual(self.rows("SELECT COUNT(*) FROM comparacion_actual"), [(1,)])
         self.assertEqual(self.rows("SELECT COUNT(*) FROM comparacion_parada"), [(8,)])
+
+    def test_two_school_default_saves_shortest_strategy_and_comparison_lists_all(self):
+        with sqlite3.connect(self.database_path) as connection:
+            connection.executemany(
+                "INSERT INTO alumnos_parada_colegio "
+                "(recorrido_id, recorrido_parada_id, colegio_id, cantidad_alumnos) "
+                "VALUES (1, ?, ?, 1)",
+                [(101, 1), (102, 2)],
+            )
+            # Dropping school 1's student on the way is short; both schools last is not.
+            connection.execute(
+                "UPDATE distancia_parada SET distancia_km = 50 "
+                "WHERE recorrido_id = 1 AND origen_parada_id != destino_parada_id"
+            )
+            connection.executemany(
+                "UPDATE distancia_parada SET distancia_km = 1 "
+                "WHERE recorrido_id = 1 AND origen_parada_id = ? AND destino_parada_id = ?",
+                [(101, 103), (103, 102), (102, 104)],
+            )
+        result = optimizar_recorrido(self.database_path, "TWO")
+        self.assertEqual((result["enfoque"], result["ruta"]), ("F", [101, 103, 102, 104]))
+        self.assertEqual(
+            self.rows("SELECT enfoque FROM comparacion_actual WHERE recorrido_id = 1"), [("F",)]
+        )
+        self.assertEqual(
+            [
+                (item["enfoque"], item["distancia_km"])
+                for item in comparar_enfoques(self.database_path, "TWO")
+            ],
+            [("CF", 101.0), ("F", 3.0), ("Seq2", 3.0)],
+        )
+        self.assertEqual(comparar_enfoques(self.database_path, "ONE"), [])
 
     def test_total_only_two_school_route_uses_school_assignments_for_sequential(self):
         with sqlite3.connect(self.database_path) as connection:

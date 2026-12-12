@@ -121,6 +121,8 @@ export interface ApiRoute {
   optimalMinutes: number | null;
   originalGeometry: RouteGeometry | null;
   optimalGeometry: RouteGeometry | null;
+  /** Two-school strategy behind the optimized order (CF, F, Seq1, Seq2); only on route detail. */
+  approach?: string | null;
   waypoints: ApiRouteWaypoint[];
   waypointCount: number;
   nonSchoolStopCount: number;

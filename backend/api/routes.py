@@ -5,7 +5,7 @@ from flask import Blueprint, current_app, jsonify, request
 from ..database import db, transaction
 from ..domain import get_commune
 from ..errors import ApiError
-from ..optimizador_rutas import optimizar_recorrido
+from ..optimizador_rutas import comparar_enfoques, optimizar_recorrido
 from ..route_calculations import RouteCalculationCancelled, route_calculations
 from ..route_detail import route_detail
 from ..route_input import OPTIONAL_ROUTE_FIELDS, ROUTE_INPUT_FIELDS, manual_input
@@ -83,6 +83,18 @@ def solve_route(code):
     with db() as connection:
         detail = route_detail(connection, code)
     return jsonify(result=result, route=detail)
+
+
+@blueprint.get("/api/routes/<code>/approaches")
+def route_approaches(code):
+    """Distance of each two-school strategy for a saved route; nothing is stored."""
+    with db() as connection:
+        find_route_id(connection, code)
+    try:
+        approaches = comparar_enfoques(current_app.config["DATABASE_PATH"], code)
+    except ValueError as error:
+        raise ApiError(str(error), 400) from error
+    return jsonify(approaches=approaches)
 
 
 @blueprint.post("/api/routes/preview")

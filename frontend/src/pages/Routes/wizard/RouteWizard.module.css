@@ -1585,12 +1585,26 @@
   transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.approachBar[aria-pressed='true'] .approachTrack i {
+.approachBar:is([aria-pressed='true'], [aria-current='true']) .approachTrack i {
   background: var(--action);
 }
 
-.approachBar[aria-pressed='true'] .approachTrack {
+.approachBar:is([aria-pressed='true'], [aria-current='true']) .approachTrack {
   background: var(--surface);
+}
+
+/* Route detail: read-only rows, the saved strategy tinted like the wizard's chosen one. */
+div.approachBar {
+  cursor: default;
+}
+
+div.approachBar:hover:not(:disabled) {
+  background: none;
+}
+
+div.approachBar[aria-current='true'],
+div.approachBar[aria-current='true']:hover:not(:disabled) {
+  background: var(--action-tint);
 }
 
 .approachKm {

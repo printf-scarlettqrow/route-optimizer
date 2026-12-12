@@ -1,5 +1,6 @@
 import sqlite3
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 import pandas as pd
@@ -10,65 +11,151 @@ else:
     from solvers import solver_dos_colegios, solver_un_colegio
 
 
-def optimizar_recorrido(database_path, codigo, enfoque=None):
-    """Optimize one route and replace its latest saved comparison atomically."""
+# Two-school strategies: schools last, flexible, one school after the other. With none requested,
+# all are tried and the shortest valid route is saved, as the route wizard does.
+ENFOQUES_DOS_COLEGIOS = ("CF", "F", "Seq2")
+
+
+def _conectar(database_path):
     database_path = Path(database_path)
     if not database_path.is_file():
         raise FileNotFoundError(f"No existe la base de datos: {database_path}")
-
     connection = sqlite3.connect(database_path)
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
+def optimizar_recorrido(database_path, codigo, enfoque=None):
+    """Optimize one route and replace its latest saved comparison atomically."""
+    connection = _conectar(database_path)
     try:
-        connection.execute("PRAGMA foreign_keys = ON")
         result = _optimizar_conexion(connection, codigo, enfoque)
     finally:
         connection.close()
     return result
 
 
-def _optimizar_conexion(connection, codigo, enfoque):
+def comparar_enfoques(database_path, codigo):
+    """Each two-school strategy's distance on the stored matrix, unsaved; [] for one school."""
+    connection = _conectar(database_path)
+    try:
+        problem = _problema(connection, codigo)
+    finally:
+        connection.close()
+    if len(problem["college_ids"]) != 2:
+        return []
+    return [
+        {key: candidate.get(key) for key in ("enfoque", "distancia_km", "error")}
+        for candidate in (
+            _resolver_dos_colegios(problem, enfoque, codigo, strict=False)
+            for enfoque in ENFOQUES_DOS_COLEGIOS
+        )
+    ]
+
+
+def _problema(connection, codigo):
     route_row = connection.execute(
-        "SELECT id, alumnos_por_parada FROM recorrido WHERE codigo = ?", (codigo,)
+        "SELECT id FROM recorrido WHERE codigo = ?", (codigo,)
     ).fetchone()
     if route_row is None:
         raise ValueError(f"No existe el recorrido {codigo!r}.")
     route_id = route_row[0]
-
     stop_ids = _paradas_del_recorrido(connection, route_id, codigo)
     college_ids = _colegios_del_recorrido(connection, route_id, codigo)
     school_nodes = _nodos_de_colegio(connection, route_id, codigo, college_ids)
-    matrix = _matriz_de_distancias(connection, route_id, codigo, stop_ids)
+    return {
+        "route_id": route_id,
+        "stop_ids": stop_ids,
+        "college_ids": college_ids,
+        "school_nodes": school_nodes,
+        "matrix": _matriz_de_distancias(connection, route_id, codigo, stop_ids),
+        "assignments": (
+            _asignaciones(connection, route_id, codigo, stop_ids, school_nodes)
+            if len(college_ids) == 2
+            else None
+        ),
+    }
 
-    if len(college_ids) == 1:
-        if enfoque not in (None, "CF"):
-            raise ValueError("Los enfoques CF, F, Seq1 y Seq2 requieren dos colegios.")
-        result = solver_un_colegio(matrix, [school_nodes[college_ids[0]]])
-        result["enfoque"] = "UN_COLEGIO"
-        shared_stops = set()
-    else:
-        assignments = _asignaciones(connection, route_id, codigo, stop_ids, school_nodes)
+
+def _resolver_dos_colegios(problem, enfoque, codigo, strict=True):
+    """Solve one strategy; with strict=False a strategy that cannot apply returns no route."""
+    stop_ids, school_nodes, assignments = (
+        problem["stop_ids"],
+        problem["school_nodes"],
+        problem["assignments"],
+    )
+    try:
         if enfoque == "F":
             _validar_paradas_asignadas(stop_ids, school_nodes, assignments)
         result = solver_dos_colegios(
-            matrix,
-            [school_nodes[college_id] for college_id in college_ids],
+            problem["matrix"],
+            [school_nodes[college_id] for college_id in problem["college_ids"]],
             assignments,
-            enfoque="CF" if enfoque is None else enfoque,
+            enfoque=enfoque,
         )
-        first, second = (assignments[school_nodes[college_id]] for college_id in college_ids)
-        shared_stops = set(first) & set(second)
+    except ValueError as error:
+        if strict:
+            raise
+        return {"enfoque": enfoque, "ruta": None, "estado": "UNAVAILABLE", "error": str(error)}
+    route = result["ruta"]
+    if route is not None:
+        expected_visits = Counter(stop_ids)
+        if enfoque in ("Seq1", "Seq2"):
+            # Sequential approaches visit stops shared by both schools twice.
+            first, second = (
+                assignments[school_nodes[college_id]] for college_id in problem["college_ids"]
+            )
+            expected_visits.update(set(first) & set(second))
+        if Counter(route) != expected_visits:
+            raise RuntimeError(
+                f"El solver devolvió una secuencia de visitas inválida para {codigo!r}."
+            )
+    result["distancia_km"] = _distancia(problem["matrix"], route)
+    result["error"] = None
+    return result
+
+
+def _distancia(matrix, route):
+    if route is None:
+        return None
+    return float(sum(matrix.at[origin, destination] for origin, destination in pairwise(route)))
+
+
+def _optimizar_conexion(connection, codigo, enfoque):
+    problem = _problema(connection, codigo)
+    stop_ids = problem["stop_ids"]
+
+    if len(problem["college_ids"]) == 1:
+        if enfoque not in (None, "CF"):
+            raise ValueError("Los enfoques CF, F, Seq1 y Seq2 requieren dos colegios.")
+        result = solver_un_colegio(
+            problem["matrix"], [problem["school_nodes"][problem["college_ids"][0]]]
+        )
+        result["enfoque"] = "UN_COLEGIO"
+        if result["ruta"] is not None and Counter(result["ruta"]) != Counter(stop_ids):
+            raise RuntimeError(
+                f"El solver devolvió una secuencia de visitas inválida para {codigo!r}."
+            )
+    elif enfoque is None:
+        candidates = [
+            _resolver_dos_colegios(problem, candidate, codigo, strict=False)
+            for candidate in ENFOQUES_DOS_COLEGIOS
+        ]
+        solved = [candidate for candidate in candidates if candidate["ruta"] is not None]
+        result = (
+            min(solved, key=lambda candidate: candidate["distancia_km"])
+            if solved
+            else candidates[0]
+        )
+    else:
+        result = _resolver_dos_colegios(problem, enfoque, codigo)
 
     optimized_route = result["ruta"]
     if optimized_route is None:
         result.update({"codigo": codigo, "entrada": stop_ids, "guardada": False})
         return result
-    expected_visits = Counter(stop_ids)
-    if enfoque in ("Seq1", "Seq2"):
-        # Sequential approaches visit stops shared by both schools twice.
-        expected_visits.update(shared_stops)
-    if Counter(optimized_route) != expected_visits:
-        raise RuntimeError(f"El solver devolvió una secuencia de visitas inválida para {codigo!r}.")
-
-    _guardar_comparacion(connection, route_id, stop_ids, optimized_route)
+    saved_approach = None if result["enfoque"] == "UN_COLEGIO" else result["enfoque"]
+    _guardar_comparacion(connection, problem["route_id"], stop_ids, optimized_route, saved_approach)
     result.update({"codigo": codigo, "entrada": stop_ids, "guardada": True})
     return result
 
@@ -171,7 +258,7 @@ def _validar_paradas_asignadas(stop_ids, school_nodes, assignments):
         )
 
 
-def _guardar_comparacion(connection, route_id, original_route, optimized_route):
+def _guardar_comparacion(connection, route_id, original_route, optimized_route, enfoque=None):
     """Replace the route's saved comparison atomically."""
     with connection:
         connection.execute(
@@ -179,8 +266,9 @@ def _guardar_comparacion(connection, route_id, original_route, optimized_route):
             (route_id,),
         )
         connection.execute(
-            "UPDATE comparacion_actual SET creada_en = CURRENT_TIMESTAMP WHERE recorrido_id = ?",
-            (route_id,),
+            "UPDATE comparacion_actual SET creada_en = CURRENT_TIMESTAMP, enfoque = ? "
+            "WHERE recorrido_id = ?",
+            (enfoque, route_id),
         )
         connection.execute("DELETE FROM comparacion_parada WHERE recorrido_id = ?", (route_id,))
         connection.executemany(
