@@ -1,12 +1,24 @@
-import type { ApiRoute } from '../../../types/routes';
+import { Suspense, useMemo } from 'react';
+import type { ApiRoute, ApiRouteWaypoint } from '../../../types/routes';
+import { RouteOccupancyChart } from '../lazyComponents';
+import { columnsFromWaypoints } from '../occupancy';
 import { studentCategoryFields } from '../studentCounts';
 import styles from './RouteDetail.module.css';
 
-type Props = { route: ApiRoute; schoolIds: string[]; schoolNames: Record<string, string> };
+type Props = {
+  route: ApiRoute;
+  waypoints: ApiRouteWaypoint[];
+  schoolIds: string[];
+  schoolNames: Record<string, string>;
+};
 
-/** Students by level (as proportional bars) and by school. */
-export default function RouteStudentSummary({ route, schoolIds, schoolNames }: Props) {
+/** Students by level (as proportional bars), by school, and on board along the route when counted by stop. */
+export default function RouteStudentSummary({ route, waypoints, schoolIds, schoolNames }: Props) {
   const levelTotal = studentCategoryFields.reduce((sum, { key }) => sum + route.studentCategories[key], 0);
+  const occupancy = useMemo(
+    () => (route.studentCountMode === 'by_stop' ? columnsFromWaypoints(waypoints, schoolIds) : null),
+    [route.studentCountMode, waypoints, schoolIds],
+  );
   return (
     <div className={styles.students}>
       <section aria-labelledby="students-levels-title">
@@ -41,6 +53,16 @@ export default function RouteStudentSummary({ route, schoolIds, schoolNames }: P
           })}
         </ul>
       </section>
+      {occupancy && (
+        <div className={styles.studentsChart}>
+          <Suspense fallback={<p role="status">Preparando gráfico de estudiantes…</p>}>
+            <RouteOccupancyChart
+              columns={occupancy}
+              schoolNames={schoolIds.map((schoolId) => schoolNames[schoolId] ?? 'Establecimiento')}
+            />
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 }

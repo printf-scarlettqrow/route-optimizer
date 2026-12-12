@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import HelpTour from '../../components/layout/HelpTour';
 import { comunaName, getRoutes } from '../../data/catalog';
 import { readRouteCreationSession } from '../../data/routeCreationDraft';
@@ -44,6 +44,12 @@ export default function RoutesPage() {
   const requestedRouteCode = searchParams.get('ruta');
   const [restoredSession] = useState(readRouteCreationSession);
   const [mode, setMode] = useState<RoutesPageMode>(restoredSession?.mode ?? 'list');
+  // Clicking «Rutas» in the sidebar while already here goes back to the list; arriving keeps the restored mode.
+  const navReset = (useLocation().state as { navReset?: number } | null)?.navReset;
+  const [arrivalNavReset] = useState(navReset);
+  useEffect(() => {
+    if (navReset && navReset !== arrivalNavReset) setMode('list');
+  }, [navReset, arrivalNavReset]);
   const historical = useHistoricalRoutes();
   const [selectedRouteId, setSelectedRouteId] = useState('');
   const selected = useSelectedRoute(mode === 'detail', selectedRouteId, historical.routes);

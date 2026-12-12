@@ -62,7 +62,7 @@
 }
 
 .canvas {
-  --plot-height: var(--occupancy-plot-height, 200px);
+  --plot-height: 200px;
   position: relative;
 }
 
@@ -212,7 +212,7 @@
 
 @media (max-width: 600px) {
   .canvas {
-    --plot-height: var(--occupancy-plot-height, 150px);
+    --plot-height: 150px;
   }
 }
 
@@ -220,18 +220,4 @@
   .column {
     transition: none;
   }
-}
-
-/* Stop-by-stop view: the column where the bus is, and the stretch still ahead. */
-.column[data-current] {
-  background: var(--action-tint);
-}
-.column[data-ahead] .plot {
-  opacity: 0.35;
-}
-.column[data-ahead] .axisLabel {
-  opacity: 0.6;
-}
-.column:is([data-current], [data-ahead]) {
-  cursor: pointer;
 }

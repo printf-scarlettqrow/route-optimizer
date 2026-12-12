@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Plus } from 'lucide-react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
   comunaName,
@@ -113,6 +113,11 @@ export default function CatalogBrowser({ kind, description, load }: Props) {
   const [sort, setSort] = useState<CatalogSortKey>('name');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [flyRequest, setFlyRequest] = useState<FlyRequest>(null);
+  // The sidebar link to this page clears the selection.
+  const navReset = (useLocation().state as { navReset?: number } | null)?.navReset;
+  useEffect(() => {
+    if (navReset) setSelectedId(null);
+  }, [navReset]);
   // Kept here so the card stays minimized while moving between records.
   const [cardCollapsed, setCardCollapsed] = useState(false);
   // undefined: dialog closed; null: creating; record: editing.

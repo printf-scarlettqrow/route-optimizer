@@ -26,7 +26,7 @@ La app trae datos de ejemplo ficticios (rutas R-001 a R-010). Para calcular ruta
 
 ## Manual de uso
 
-El menú de la izquierda tiene **Inicio**, **Rutas**, **Establecimientos**, **Paradas**, **Exportar** e **Importaciones**. Abajo está el **Centro de ayuda**, con respuestas a las dudas más comunes. El ícono **?** junto a cada título abre una guía paso a paso de esa pantalla.
+El menú de la izquierda tiene **Inicio**, **Rutas**, **Establecimientos**, **Paradas**, **Exportar** e **Importaciones**. Abajo está el **Centro de ayuda**, con respuestas a las dudas más comunes. El ícono **?** junto a cada título abre una guía paso a paso de esa pantalla. Pulsar una sección del menú estando dentro de ella vuelve a su inicio, por ejemplo de una ruta a la lista de rutas.
 
 ### Inicio
 
@@ -48,10 +48,10 @@ Si cierras a mitad de camino, el borrador queda guardado: en Rutas aparece «Con
 **Ver una ruta.** Haz clic en su tarjeta. Arriba están la distancia optimizada, la del orden ingresado, el ahorro y los estudiantes. Debajo hay tres pestañas:
 
 - **Mapa e itinerario:** el recorrido en el mapa y la lista de paradas. El selector cambia entre el orden optimizado y el ingresado. «Google Maps» abre el recorrido en Google Maps.
-- **Estudiantes:** por nivel y por colegio.
+- **Estudiantes:** por nivel y por colegio. En rutas «Por parada», el gráfico **Estudiantes a bordo** muestra cuántos van en el bus en cada parada y cuántos bajan en cada colegio, en el orden elegido en el mapa.
 - **Comparación:** la ruta frente a las demás de su comuna.
 
-**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo, y bajo el mapa aparece el gráfico **Estudiantes a bordo**: resalta la parada actual, atenúa las que vienen y permite saltar a una parada haciendo clic en su barra. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
+**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
 
 **Editar, exportar o eliminar.** **Editar recorrido** abre el asistente con la ruta cargada; al terminar se calcula de nuevo. **Excel** descarga el reporte de esa ruta. El ícono de papelera la elimina.
 

@@ -12,6 +12,8 @@ function SidebarLink({ link, collapsed, setCollapsed }: Props & { link: Navigati
       title={collapsed ? link.label : undefined}
       aria-label={link.label}
       to={link.to}
+      // A fresh value on every click, so pages can return to their start even when already open.
+      state={{ navReset: Date.now() }}
       onClick={() => {
         if (window.matchMedia('(max-width: 800px)').matches) setCollapsed(true);
       }}

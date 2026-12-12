@@ -1,34 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { OccupancyColumn } from '../occupancy';
 import styles from './RouteOccupancyChart.module.css';
 
-type Props = {
-  columns: OccupancyColumn[];
-  schoolNames: string[];
-  /** Stop-by-stop view: the point the bus is at; later points fade. */
-  current?: number | null;
-  onSelect?: (index: number) => void;
-  className?: string;
-};
+type Props = { columns: OccupancyColumn[]; schoolNames: string[] };
 
 /** School names come with their address; the chart only needs the name. */
 const shortName = (name: string) => name.split(/ - |,/)[0].trim();
 
-export default function RouteOccupancyChart({
-  columns,
-  schoolNames,
-  current = null,
-  onSelect,
-  className,
-}: Props) {
+export default function RouteOccupancyChart({ columns, schoolNames }: Props) {
   const maxLoad = Math.max(1, ...columns.map((column) => (column.total ?? 0) + column.dropoff));
-  const [hovered, setHovered] = useState<number | null>(null);
-  const active = hovered ?? current;
-  const currentRef = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    // Keep the bus's point in sight when the chart is wider than its frame.
-    currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  }, [current]);
+  const [active, setActive] = useState<number | null>(null);
   // Smooth line through each column's total; x in column units of 100, y in % of the plot.
   const points = columns.map((column, index) => ({
     x: index * 100 + 50,
@@ -46,11 +27,7 @@ export default function RouteOccupancyChart({
   const activePoint = active === null ? null : points[active];
 
   return (
-    <section
-      className={className ? `${styles.chartSection} ${className}` : styles.chartSection}
-      id="route-occupancy-chart"
-      aria-labelledby="boarding-title"
-    >
+    <section className={styles.chartSection} id="route-occupancy-chart" aria-labelledby="boarding-title">
       <header className={styles.header}>
         <h3 id="boarding-title">Estudiantes a bordo</h3>
         <ul className={styles.legend} aria-label="Leyenda">
@@ -94,30 +71,15 @@ export default function RouteOccupancyChart({
                 return (
                   <li
                     key={column.key}
-                    ref={current === columnIndex ? currentRef : undefined}
                     className={styles.column}
                     data-active={active === columnIndex || undefined}
-                    data-current={current === columnIndex || undefined}
-                    data-ahead={current !== null && columnIndex > current ? true : undefined}
                     title={column.name}
                     aria-label={description}
-                    aria-current={current === columnIndex ? 'step' : undefined}
                     tabIndex={0}
-                    onMouseEnter={() => setHovered(columnIndex)}
-                    onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered(columnIndex)}
-                    onBlur={() => setHovered(null)}
-                    onClick={onSelect ? () => onSelect(columnIndex) : undefined}
-                    onKeyDown={
-                      onSelect
-                        ? (event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault();
-                              onSelect(columnIndex);
-                            }
-                          }
-                        : undefined
-                    }
+                    onMouseEnter={() => setActive(columnIndex)}
+                    onMouseLeave={() => setActive(null)}
+                    onFocus={() => setActive(columnIndex)}
+                    onBlur={() => setActive(null)}
                   >
                     <div className={styles.plot} aria-hidden="true">
                       <div

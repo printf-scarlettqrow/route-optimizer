@@ -4,8 +4,7 @@ import type { ApiRoute, ApiRouteWaypoint } from '../../../types/routes';
 import MapLegend from '../components/MapLegend';
 import type { MapFocus } from '../components/RouteMap';
 import { tourSteps } from '../guidedTour';
-import { RouteMap, RouteOccupancyChart } from '../lazyComponents';
-import { columnsFromWaypoints } from '../occupancy';
+import { RouteMap } from '../lazyComponents';
 import { formatKm } from '../routeDisplay';
 import type { RouteMapOrder } from '../types';
 import styles from './RouteDetail.module.css';
@@ -39,11 +38,6 @@ export default function RouteOverview({ route, model, onMapOrderChange }: Props)
             previousSplitAt: steps[guideIndex - 1]?.splitAt ?? null,
           },
     [guideIndex, steps],
-  );
-  const occupancy = useMemo(
-    () =>
-      route.studentCountMode === 'by_stop' ? columnsFromWaypoints(model.waypoints, model.schoolIds) : null,
-    [route.studentCountMode, model.waypoints, model.schoolIds],
   );
   const exitGuide = useCallback(() => setGuideIndex(null), []);
   const changeOrder = (order: RouteMapOrder) => {
@@ -86,17 +80,6 @@ export default function RouteOverview({ route, model, onMapOrderChange }: Props)
           <p className={styles.mapNote} role="status">
             No se pudo calcular la línea vial. Las ubicaciones siguen visibles.
           </p>
-        )}
-        {guideIndex !== null && occupancy && (
-          <Suspense fallback={null}>
-            <RouteOccupancyChart
-              className={styles.guideChart}
-              columns={occupancy}
-              schoolNames={model.schoolIds.map((schoolId) => model.schoolNames[schoolId] ?? 'Colegio')}
-              current={guideIndex}
-              onSelect={setGuideIndex}
-            />
-          </Suspense>
         )}
       </div>
 

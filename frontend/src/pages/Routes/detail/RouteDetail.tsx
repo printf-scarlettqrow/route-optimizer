@@ -116,7 +116,12 @@ export default function RouteDetail({
       >
         {tab === 'map' && <RouteOverview route={route} model={model} onMapOrderChange={onMapOrderChange} />}
         {tab === 'students' && (
-          <RouteStudentSummary route={route} schoolIds={model.schoolIds} schoolNames={model.schoolNames} />
+          <RouteStudentSummary
+            route={route}
+            waypoints={model.waypoints}
+            schoolIds={model.schoolIds}
+            schoolNames={model.schoolNames}
+          />
         )}
         {tab === 'comparison' &&
           (model.hasOptimalOrder ? (

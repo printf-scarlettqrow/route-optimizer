@@ -493,6 +493,9 @@
   font-size: 16px;
   font-weight: 600;
 }
+.studentsChart {
+  grid-column: 1 / -1;
+}
 .levels,
 .schoolCounts {
   display: grid;
@@ -772,10 +775,4 @@
   .guideBody {
     animation: none;
   }
-}
-/* Students on board under the map while going stop by stop; compact so the map keeps its room. */
-.guideChart {
-  --occupancy-plot-height: 88px;
-  flex: none;
-  gap: 8px;
 }
