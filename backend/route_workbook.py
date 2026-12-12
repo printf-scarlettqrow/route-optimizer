@@ -68,14 +68,13 @@ COLUMNS = {
             "Código de ruta",
             14,
             True,
-            "Identifica la ruta. Para una ruta nueva usa un código que no exista, "
-            "por ejemplo R-120.",
+            "Identifica la ruta. No lo cambies. Las rutas nuevas se crean en la hoja «Ruta nueva».",
         ),
         (
             "Comuna",
             16,
             True,
-            "Nombre de la comuna. En una ruta nueva, si la comuna no existe se crea.",
+            "Nombre de la comuna de la ruta.",
         ),
         ("Colegios", 44, False, "Sale de las filas Colegio de la hoja Paradas."),
         ("Paradas", 9, False, "Cantidad de paradas, sin contar los colegios."),
@@ -166,6 +165,31 @@ NUMBER_FORMATS = {
     "Longitud": "0.000000",
     **dict.fromkeys(TIME_HEADERS, "hh:mm"),
 }
+
+# «Ruta nueva»: a form for one new route. Labels sit in column A and are the same names the
+# Rutas sheet uses, so a filled form reads into the same records. Duplicating the sheet adds a
+# route; every sheet whose name starts with «Ruta nueva» is read.
+FORM = "Ruta nueva"
+FORM_FIELDS = [
+    ("Código de ruta", "Un código que no exista, por ejemplo R-120."),
+    ("Comuna", "Nombre de la comuna; si no existe, se crea."),
+    ("Modo estudiantes", f"{MODE_TOTAL}: niveles aquí abajo. {MODE_PER_STOP}: en cada parada."),
+    ("Dos vueltas", "Sí o No."),
+    ("Auxiliar", "Sí o No."),
+    *((header, f"Solo en {MODE_TOTAL}: estudiantes de la ruta.") for header in LEVEL_HEADERS),
+]
+FORM_STOP_HEADERS = (
+    "Orden",
+    "Tipo",
+    "Nombre",
+    "Va al colegio",
+    *LEVEL_HEADERS,
+    "Latitud",
+    "Longitud",
+)
+FORM_SCHEDULE_HEADERS = ("Colegio", *TIME_HEADERS)
+FORM_STOP_ROWS, FORM_SCHEDULE_ROWS = 40, 2
+FORM_VALUE = PatternFill("solid", fgColor="EEF5FB")
 
 
 class SheetRow(int):
@@ -441,6 +465,7 @@ def write_help(ws, exported_at, scope):
                     "ingresado. Los colegios van al final, con Tipo Colegio.",
                 ),
                 (SCHEDULES, "Una fila por colegio de cada ruta, con sus horarios."),
+                (FORM, "Una ficha vacía para crear una ruta nueva."),
             ],
         ),
         (
@@ -460,8 +485,8 @@ def write_help(ws, exported_at, scope):
             [
                 ("1", "Edita las columnas azules de las rutas que quieras cambiar."),
                 ("2", "En la app, abre Importar y sube este archivo."),
-                ("3", "Revisa la lista de cambios por ruta y aplica."),
-                ("4", "Las rutas nuevas o con otro orden de paradas se calculan solas al guardar."),
+                ("3", "Revisa la lista de cambios por ruta y guarda."),
+                ("4", "Las rutas con otro orden de paradas se calculan solas al guardar."),
                 (
                     "Qué se puede cambiar",
                     "Modo de estudiantes, cantidades por nivel, Dos vueltas, Auxiliar, el orden "
@@ -483,20 +508,31 @@ def write_help(ws, exported_at, scope):
         (
             "Crear rutas nuevas",
             [
-                ("Rutas", "Agrega una fila con un código nuevo, su comuna y sus estudiantes."),
+                (
+                    "Hoja Ruta nueva",
+                    "Arriba, los datos de la ruta; abajo, sus paradas en orden y al final uno o "
+                    "dos colegios (Tipo Colegio); al final, su horario.",
+                ),
+                (
+                    "Varias rutas",
+                    "Duplica la hoja (clic derecho en la pestaña, Mover o copiar). Se leen todas "
+                    "las hojas cuyo nombre empieza con «Ruta nueva»; las vacías se ignoran.",
+                ),
                 (
                     "Paradas",
-                    "Agrega sus paradas en orden (Tipo Parada) y al final uno o dos colegios "
-                    "(Tipo Colegio). Si unas coordenadas ya existen en el catálogo, se usa esa "
-                    "parada; si no, se crea con el nombre que escribas.",
+                    "Si unas coordenadas ya existen en el catálogo, se usa esa parada; si no, "
+                    "se crea con el nombre que escribas.",
                 ),
                 (
                     "Va al colegio",
-                    "En cada parada, escribe el nombre de su colegio tal como en su fila "
-                    "Colegio. Si una parada atiende a los dos colegios, usa dos filas con el "
-                    "mismo orden y coordenadas.",
+                    "En cada parada, el nombre de su colegio tal como en su fila Colegio. Si una "
+                    "parada atiende a los dos colegios, usa dos filas con el mismo orden y "
+                    "coordenadas.",
                 ),
-                ("Horarios", "Opcional: una fila por colegio con sus horas."),
+                (
+                    "En la hoja Rutas",
+                    "No agregues rutas nuevas ahí: un código que no existe se marca como error.",
+                ),
                 ("Después", "Al guardar, la app calcula las rutas nuevas."),
             ],
         ),
@@ -518,6 +554,87 @@ def write_control(ws, exported_at, versions):
     for code, version in versions:
         ws.append([code, version])
     ws.sheet_state = "hidden"
+
+
+def form_section(ws, title):
+    ws.append([])
+    ws.append([title])
+    ws.cell(ws.max_row, 1).font = Font(bold=True, size=12, color=INK)
+
+
+def form_table(ws, header_names, rows):
+    """A header row and `rows` empty rows to fill; returns the first and last data row."""
+    ws.append(list(header_names))
+    for cell in ws[ws.max_row]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = EDIT_HEADER
+    first = ws.max_row + 1
+    for _ in range(rows):
+        ws.append([None] * len(header_names))
+    return first, ws.max_row
+
+
+def form_list(ws, cells, options):
+    validation = DataValidation(
+        type="list", formula1=f'"{",".join(options)}"', allow_blank=True, showErrorMessage=True
+    )
+    validation.error = f"Elige {' o '.join(options)}."
+    ws.add_data_validation(validation)
+    validation.add(cells)
+
+
+def write_form(ws, school_list_rows):
+    """The «Ruta nueva» sheet: the route's data, its stops in order, then its schedules."""
+    ws.title = FORM
+    ws.sheet_view.showGridLines = False
+    ws.append([FORM])
+    ws["A1"].font = Font(bold=True, size=16, color=BLUE)
+    ws.append(
+        [
+            "Una hoja por ruta nueva. Para crear otra, duplica esta hoja (clic derecho en la "
+            "pestaña, Mover o copiar). Si la dejas vacía, se ignora."
+        ]
+    )
+    ws["A2"].font = Font(color=GREY_TEXT)
+    form_section(ws, "Datos de la ruta")
+    for label, note in FORM_FIELDS:
+        append_data_row(ws, [label, None, None, note])
+        row = ws.max_row
+        ws.cell(row, 1).font = Font(bold=True, color=INK)
+        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=3)
+        ws.cell(row, 2).fill = FORM_VALUE
+        ws.cell(row, 4).font = Font(color=GREY_TEXT)
+        if label == "Modo estudiantes":
+            form_list(ws, f"B{row}", (MODE_TOTAL, MODE_PER_STOP))
+        elif label in ("Dos vueltas", "Auxiliar"):
+            form_list(ws, f"B{row}", ("Sí", "No"))
+
+    form_section(ws, "Paradas, en orden; al final, el colegio o los dos colegios")
+    first, last = form_table(ws, FORM_STOP_HEADERS, FORM_STOP_ROWS)
+    column = {header: get_column_letter(index) for index, header in enumerate(FORM_STOP_HEADERS, 1)}
+    form_list(ws, f"{column['Tipo']}{first}:{column['Tipo']}{last}", (KIND_STOP, KIND_SCHOOL))
+    if school_list_rows:
+        schools = DataValidation(
+            type="list",
+            formula1=f"={LISTS}!$A$1:$A${school_list_rows}",
+            allow_blank=True,
+            showErrorMessage=False,
+        )
+        ws.add_data_validation(schools)
+        target = column["Va al colegio"]
+        schools.add(f"{target}{first}:{target}{last}")
+    for row in ws.iter_rows(min_row=first, max_row=last):
+        for header, cell in zip(FORM_STOP_HEADERS, row, strict=True):
+            cell.number_format = NUMBER_FORMATS.get(header, "General")
+
+    form_section(ws, "Horarios del colegio (opcional)")
+    first, last = form_table(ws, FORM_SCHEDULE_HEADERS, FORM_SCHEDULE_ROWS)
+    for row in ws.iter_rows(min_row=first, max_row=last, min_col=2):
+        for cell in row:
+            cell.number_format = "hh:mm"
+    widths = (20, 12, 36, 34, 9, 9, 10, 9, 13, 13)
+    for index, width in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(index)].width = width
 
 
 def build_routes_workbook(connection, routes, scope, exported_at=None):
@@ -571,10 +688,11 @@ def build_routes_workbook(connection, routes, scope, exported_at=None):
     write_header(ws, SCHEDULES)
     write_rows(ws, SCHEDULES, schedule_values)
 
-    write_control(wb.create_sheet(CONTROL), exported_at, versions)
     school_names = sorted(
         {row["Nombre"] for row in stop_values if row["Tipo"] == KIND_SCHOOL}, key=norm
     )
+    write_form(wb.create_sheet(FORM), len(school_names))
+    write_control(wb.create_sheet(CONTROL), exported_at, versions)
     if school_names:
         add_school_list(wb, stops_sheet, school_names)
     wb.active = 1 if routes else 0
@@ -624,15 +742,16 @@ def read_routes_workbook(content):
         if size_issue:
             return {}, None, [{"row": 0, "message": size_issue}]
         names = {norm(name): name for name in wb.sheetnames}
-        if norm(ROUTES) not in names and norm(STOPS) not in names:
+        forms = [name for name in wb.sheetnames if norm(name).startswith(norm(FORM))]
+        if norm(ROUTES) not in names and norm(STOPS) not in names and not forms:
             return (
                 {},
                 None,
                 [
                     {
                         "row": 0,
-                        "message": "Este archivo no es una planilla para editar. En Exportar, "
-                        "elige «Planilla para editar» y sube ese archivo.",
+                        "message": "Este archivo no es una planilla de rutas. Descarga la planilla "
+                        "en Importaciones, edítala y súbela aquí.",
                     }
                 ],
             )
@@ -641,6 +760,7 @@ def read_routes_workbook(content):
             sheet: read_sheet(wb[names[norm(sheet)]], sheet, issues) if norm(sheet) in names else []
             for sheet in (ROUTES, STOPS, SCHEDULES)
         }
+        records[FORM] = [form for name in forms if (form := read_form(wb[name], name))]
         control = read_control(wb[names[norm(CONTROL)]]) if norm(CONTROL) in names else None
     finally:
         wb.close()
@@ -652,6 +772,45 @@ def read_control(ws):
     exported = rows[0][1] if rows and len(rows[0]) > 1 else None
     versions = {text(row[0]): text(row[1]) for row in rows[2:] if row and len(row) > 1 and row[0]}
     return {"exported": text(exported), "versions": versions}
+
+
+def read_form(ws, sheet):
+    """A filled «Ruta nueva» sheet as {route, stops, schedules} records; None when it is empty.
+
+    Fields are found by their label in column A and tables by their header row, so rows the
+    user inserts or removes do not break the reading.
+    """
+    fields = {norm(label): label for label, _note in FORM_FIELDS}
+    route = {"row": SheetRow(0, sheet)}
+    stops, schedules = [], []
+    table, positions = None, {}
+    for number, row in enumerate(ws.iter_rows(values_only=True), start=1):
+        cells = [norm(value) for value in row]
+        first = cells[0] if cells else ""
+        if first == norm("Orden") and norm("Nombre") in cells:
+            table, names = stops, FORM_STOP_HEADERS
+        elif first == norm("Colegio") and norm(TIME_HEADERS[0]) in cells:
+            table, names = schedules, FORM_SCHEDULE_HEADERS
+        elif first in fields and table is None:
+            route[fields[first]] = row[1] if len(row) > 1 else None
+            if fields[first] == "Código de ruta":
+                route["row"] = SheetRow(number, sheet)
+            continue
+        elif table is not None and not all(is_blank(value) for value in row):
+            if table is stops and isinstance(row[0], str) and all(is_blank(v) for v in row[1:]):
+                table = None  # a section title: the stops table has ended
+                continue
+            record = {"row": SheetRow(number, sheet)}
+            record.update((header, row[index]) for index, header in positions.items())
+            table.append(record)
+            continue
+        else:
+            continue
+        by_name = {norm(name): name for name in names}
+        positions = {index: by_name[cell] for index, cell in enumerate(cells) if cell in by_name}
+    if all(is_blank(route.get(label)) for label, _note in FORM_FIELDS) and not stops:
+        return None
+    return {"route": route, "stops": stops, "schedules": schedules}
 
 
 def kind_of(record):
@@ -687,6 +846,8 @@ class ImportPlan:
         self.codes = []
         self.forced = set(forced)
         self.omitted = set(omitted)
+        # Codes with an error that leaving the route out resolves; they may be omitted.
+        self.rejected = set()
         self.has_control = control is not None
         routes = self.route_records(records.get(ROUTES, []), control)
         stops = self.by_code(records.get(STOPS, []))
@@ -694,8 +855,13 @@ class ImportPlan:
         for code, record in routes.items():
             self.codes.append(code)
             self.add_route(code, record, stops.get(code), schedules.get(code))
-        if not routes and not issues and not self.skipped:
-            self.issue(SheetRow(2, ROUTES), "La hoja Rutas no tiene rutas para importar.")
+        for form in records.get(FORM, []):
+            self.add_form(form, routes)
+        if not self.codes and not issues and not self.skipped:
+            self.issue(
+                SheetRow(2, ROUTES),
+                "El archivo no trae rutas: edita la hoja Rutas o llena la hoja Ruta nueva.",
+            )
 
     def issue(self, row, message):
         self.issues.append({"row": row, "message": message})
@@ -722,11 +888,47 @@ class ImportPlan:
                 self.skipped.append(
                     {"code": code, "kind": "errors", "reason": "Tiene errores en el archivo."}
                 )
+            elif code not in self.existing:
+                self.rejected.add(code)
+                self.issue(
+                    record["row"],
+                    f"La ruta {code} no existe. Para crear una ruta nueva, llena la hoja "
+                    "«Ruta nueva» de una planilla descargada en Importaciones.",
+                )
             elif code not in self.forced and (reason := self.stale_reason(code, control)):
                 self.skipped.append({"code": code, "kind": "stale", "reason": reason})
             else:
                 routes[code] = record
         return routes
+
+    def add_form(self, form, routes):
+        """One filled «Ruta nueva» sheet: a new route with its stops and schedules."""
+        route = form["route"]
+        code = text(route.get("Código de ruta")).upper()
+        for record in (route, *form["stops"], *form["schedules"]):
+            record["row"].code = code or None
+        if not code:
+            self.issue(route["row"], "Falta el código de la ruta nueva.")
+        elif code in self.omitted:
+            self.skipped.append(
+                {"code": code, "kind": "errors", "reason": "Tiene errores en el archivo."}
+            )
+        elif code in self.existing:
+            self.rejected.add(code)
+            self.issue(
+                route["row"],
+                f"La ruta {code} ya existe. Usa otro código, o cámbiala en la hoja Rutas.",
+            )
+        elif code in routes or code in self.codes:
+            self.rejected.add(code)
+            self.issue(route["row"], f"El código {code} está en dos hojas «Ruta nueva».")
+        else:
+            self.codes.append(code)
+            # In a form, a level left empty means nobody of that level, not a missing column.
+            for header in LEVEL_HEADERS:
+                if is_blank(route.get(header)):
+                    route[header] = 0
+            self.add_route(code, route, form["stops"], form["schedules"] or None)
 
     def stale_reason(self, code, control):
         if control is None or code not in self.existing:

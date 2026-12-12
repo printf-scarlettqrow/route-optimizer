@@ -5,17 +5,8 @@
 }
 .panel {
   display: grid;
-  max-width: 820px;
-  gap: 28px;
+  gap: 24px;
 }
-.panelHeading p {
-  max-width: 68ch;
-  margin: 4px 0 0;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.panelHeading a,
 .muted a {
   color: var(--action-ink);
   font-weight: 500;
@@ -33,29 +24,80 @@
   font-weight: 600;
 }
 
-.sourceRow {
+/* One planilla: copy on the left, the choice and the download on the right. */
+.start {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+.startCopy {
+  max-width: 62ch;
+}
+.start h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.start p {
+  margin: 4px 0 0;
   color: var(--ink-2);
   font-size: 14px;
+  line-height: 1.5;
+}
+.startRow {
+  display: flex;
+  flex: 0 1 460px;
+  gap: 8px;
+}
+.select {
+  min-width: 0;
+  height: 36px;
+  flex: 1 1 200px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  /* Chevron stroke is --ink-3; data URIs cannot read custom properties. */
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7077' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+.select:focus-visible {
+  border-color: var(--action);
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
 }
 
 .filePicker {
   display: flex;
-  min-height: 64px;
+  min-height: 96px;
   align-items: center;
   gap: 16px;
-  padding: 12px 12px 12px 16px;
+  padding: 20px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-control);
   background: var(--surface);
   cursor: pointer;
   transition: background-color 150ms ease;
 }
-.filePicker:hover {
-  background: var(--surface-2);
+.filePicker:hover,
+.filePicker[data-dragging] {
+  border-color: var(--action);
+  background: var(--action-tint);
+}
+.fileIcon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--action);
 }
 .filePicker:focus-within {
   border-color: var(--action);
@@ -81,8 +123,8 @@
 }
 .fileCopy strong {
   overflow-wrap: anywhere;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
 }
 .fileCopy small {
   color: var(--ink-3);
@@ -339,14 +381,21 @@
 }
 
 @media (max-width: 700px) {
-  .sourceRow,
+  .start {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .startRow {
+    flex-wrap: wrap;
+    flex-basis: auto;
+  }
   .confirmRow,
   .pendingHead {
     align-items: stretch;
     flex-direction: column;
     gap: 12px;
   }
-  .sourceRow button,
   .confirmRow button,
   .pendingHead button {
     width: 100%;
@@ -365,4 +414,34 @@
 .stopsTable tbody th {
   width: 18rem;
   font-weight: 500;
+}
+.ahead {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 8px 0 0;
+}
+.ahead dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ahead dd {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .ahead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .filePicker {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .fileAction {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
 }

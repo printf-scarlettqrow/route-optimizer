@@ -79,19 +79,18 @@ const topics: Topic[] = [
       [
         '¿Puedo cambiar datos en el Excel y subirlos de vuelta?',
         <>
-          Sí. En <Link to="/exportar">Exportar</Link> descarga la «Planilla para editar», cambia las columnas
-          de encabezado azul y súbela en <Link to="/importaciones">Importaciones</Link>. Antes de guardar
-          verás qué cambia en cada ruta. Las rutas que lo necesiten se calculan solas, y puedes deshacer la
-          importación justo después.
+          Sí. En <Link to="/importaciones">Importaciones</Link> descarga la planilla con tus rutas, cambia las
+          columnas de encabezado azul y súbela ahí mismo. Antes de guardar verás qué cambia en cada ruta. Las
+          rutas que lo necesiten se calculan solas, y puedes deshacer la importación justo después.
         </>,
       ],
       [
         '¿Qué va en cada columna?',
-        'En la planilla para editar, haz clic en el título de la columna: aparece un recuadro con la explicación. La hoja Instrucciones lo resume todo.',
+        'En la planilla de Importaciones, haz clic en el título de la columna: aparece un recuadro con la explicación. La hoja Instrucciones lo resume todo.',
       ],
       [
         '¿Puedo crear rutas nuevas desde Excel?',
-        'Sí. Agrega una fila en la hoja Rutas con un código nuevo y sus paradas y colegios en la hoja Paradas. Al guardar, la app calcula las rutas nuevas.',
+        'Sí. En Importaciones descarga la planilla y llena la hoja «Ruta nueva»: arriba los datos de la ruta, abajo sus paradas en orden y al final el colegio. Para crear varias, duplica la hoja. Antes de guardar, la app te pide confirmar las rutas nuevas, y después las calcula.',
       ],
       [
         'Al importar, una ruta salió como omitida. ¿Por qué?',

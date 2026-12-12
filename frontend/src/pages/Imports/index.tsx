@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Download, Undo2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, Undo2 } from 'lucide-react';
+import CommuneRouteSelect from '../../components/CommuneRouteSelect';
 import PageIntro from '../../components/layout/PageIntro';
 import HelpTour from '../../components/layout/HelpTour';
 import { Button } from '../../components/ui/button';
 import { errorMessage } from '../../data/errorMessage';
 import {
   applyRouteWorkbook,
-  downloadBlankWorkbook,
+  downloadRouteWorkbook,
   previewRouteWorkbook,
   undoLastImport,
 } from '../../data/spreadsheets';
 import type { ImportChoices, WorkbookImport } from '../../data/spreadsheets';
+import { useHistoricalRoutes } from '../Routes/useHistoricalRoutes';
+import ConfirmNewRoutesDialog from './ConfirmNewRoutesDialog';
 import ImportReview, { joinParts, plural } from './ImportReview';
 import PendingCalculation from './PendingCalculation';
 import { importGuideSteps } from './importGuides';
@@ -28,9 +30,13 @@ export default function ImportsPage() {
   const [notice, setNotice] = useState('');
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [calculating, setCalculating] = useState(false);
   const [undoing, setUndoing] = useState(false);
-  const [blankBusy, setBlankBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [commune, setCommune] = useState('');
+  const { routes, loading: routesLoading } = useHistoricalRoutes();
 
   const check = async (selected: File | null, nextChoices: ImportChoices) => {
     setFile(selected);
@@ -62,8 +68,12 @@ export default function ImportsPage() {
       setError(errorMessage(reason, 'No se pudo aplicar la importación.'));
     } finally {
       setApplying(false);
+      setConfirming(false);
     }
   };
+  const reviewed = review?.valid ? review.routes : [];
+  const newRoutes = reviewed.filter((route) => route.status === 'new').map((route) => route.code);
+  const changedRoutes = reviewed.filter((route) => route.status === 'changed').length;
 
   const undo = async () => {
     setUndoing(true);
@@ -81,49 +91,72 @@ export default function ImportsPage() {
     }
   };
 
-  const getBlank = async () => {
-    setBlankBusy(true);
+  const getPlanilla = async () => {
+    setDownloading(true);
     setError('');
     try {
-      await downloadBlankWorkbook();
+      await downloadRouteWorkbook(commune || undefined);
     } catch (reason) {
       setError(errorMessage(reason, 'No se pudo descargar la planilla.'));
     } finally {
-      setBlankBusy(false);
+      setDownloading(false);
     }
   };
 
   const appliedNew = applied?.routes.filter((route) => route.status === 'new').length ?? 0;
   const appliedChanged = applied?.routes.filter((route) => route.status === 'changed').length ?? 0;
+  const takeFile = (selected: File | null) => {
+    setDragging(false);
+    if (!checking && !applying) void check(selected, noChoices);
+  };
 
   return (
     <main className={styles.page}>
-      <PageIntro
-        description="Actualiza rutas o crea rutas nuevas en masa desde el Excel de rutas."
-        action={null}
-      />
+      <PageIntro description="Cambia rutas o crea rutas nuevas en bloque desde Excel." action={null} />
       <section className={styles.panel} aria-labelledby="import-title">
-        <div className={styles.panelHeading}>
-          <div className={styles.panelTitleRow}>
-            <h2 id="import-title">Importar Excel de rutas</h2>
-            <HelpTour steps={importGuideSteps} label="Ayuda para importar rutas" />
+        <div className={styles.panelTitleRow}>
+          <h2 id="import-title">Importar Excel de rutas</h2>
+          <HelpTour steps={importGuideSteps} label="Ayuda para importar rutas" />
+        </div>
+
+        <section className={styles.start} id="import-template" aria-labelledby="start-title">
+          <div className={styles.startCopy}>
+            <h3 id="start-title">Descarga la planilla</h3>
+            <p>
+              Trae tus rutas para cambiarlas y una hoja «Ruta nueva» para crear rutas. Para crear varias,
+              duplica esa hoja.
+            </p>
           </div>
-          <p>
-            Usa la planilla para editar de <Link to="/exportar">Exportar</Link>: cambia las columnas de
-            encabezado azul o agrega rutas con un código nuevo. Antes de guardar verás qué cambia en cada
-            ruta.
-          </p>
-        </div>
+          <div className={styles.startRow}>
+            <CommuneRouteSelect
+              id="import-commune"
+              className={styles.select}
+              value={commune}
+              routes={routes}
+              loading={routesLoading}
+              onChange={setCommune}
+            />
+            <Button type="button" variant="outline" disabled={downloading} onClick={() => void getPlanilla()}>
+              <Download data-icon="inline-start" />
+              {downloading ? 'Preparando…' : 'Descargar planilla'}
+            </Button>
+          </div>
+        </section>
 
-        <div className={styles.sourceRow} id="import-template">
-          <span>¿Vas a crear rutas desde cero?</span>
-          <Button type="button" variant="outline" disabled={blankBusy} onClick={() => void getBlank()}>
-            <Download data-icon="inline-start" />
-            {blankBusy ? 'Preparando…' : 'Descargar planilla vacía'}
-          </Button>
-        </div>
-
-        <label className={styles.filePicker} id="import-file-picker">
+        <label
+          className={styles.filePicker}
+          id="import-file-picker"
+          data-dragging={dragging || undefined}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            takeFile(event.dataTransfer.files[0] ?? null);
+          }}
+        >
           <input
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -132,22 +165,40 @@ export default function ImportsPage() {
               const selected = event.currentTarget.files?.[0] ?? null;
               // Clear the input so choosing the same file again (after fixing it) re-checks it.
               event.currentTarget.value = '';
-              void check(selected, noChoices);
+              takeFile(selected);
             }}
           />
+          <FileSpreadsheet className={styles.fileIcon} aria-hidden="true" />
           <span className={styles.fileCopy}>
-            <strong>{file?.name ?? 'Selecciona el Excel de rutas'}</strong>
+            <strong>{file?.name ?? 'Sube la planilla editada'}</strong>
             <small>
               {checking
                 ? 'Revisando el archivo…'
                 : file
-                  ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-                  : 'Archivo .xlsx de hasta 10 MB'}
+                  ? `${Math.max(1, Math.round(file.size / 1024))} KB. Nada se guarda hasta que lo confirmes.`
+                  : 'Arrástrala aquí o elígela. Archivo .xlsx de hasta 10 MB.'}
             </small>
           </span>
-          <span className={styles.fileAction}>{file ? 'Cambiar' : 'Examinar'}</span>
+          <span className={styles.fileAction}>{file ? 'Cambiar' : 'Elegir archivo'}</span>
         </label>
-
+        {!file && !applied && !notice && (
+          <dl className={styles.ahead} aria-label="Qué pasa al subirla">
+            <div>
+              <dt>Revisas antes de guardar</dt>
+              <dd>Ves las rutas nuevas y qué cambia en cada una. Nada se guarda hasta que lo confirmes.</dd>
+            </div>
+            <div>
+              <dt>Paradas nuevas a la vista</dt>
+              <dd>
+                Las que se agregarían al catálogo, con su ubicación, para detectar coordenadas mal escritas.
+              </dd>
+            </div>
+            <div>
+              <dt>Puedes deshacer</dt>
+              <dd>Después de guardar, la importación se puede revertir. Las rutas se calculan solas.</dd>
+            </div>
+          </dl>
+        )}
         {error && (
           <p className={styles.error} role="alert">
             <AlertCircle aria-hidden="true" />
@@ -165,7 +216,7 @@ export default function ImportsPage() {
           <ImportReview
             review={review}
             busy={applying || checking}
-            onApply={() => void apply()}
+            onApply={() => (newRoutes.length ? setConfirming(true) : void apply())}
             onForce={(code) => void check(file, { ...choices, forced: [...choices.forced, code] })}
             onOmit={(codes) => void check(file, { ...choices, omitted: [...choices.omitted, ...codes] })}
           />
@@ -202,6 +253,13 @@ export default function ImportsPage() {
           </section>
         )}
       </section>
+      <ConfirmNewRoutesDialog
+        newRoutes={confirming ? newRoutes : []}
+        changed={changedRoutes}
+        busy={applying}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => void apply()}
+      />
     </main>
   );
 }

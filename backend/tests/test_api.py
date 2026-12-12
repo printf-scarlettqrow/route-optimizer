@@ -1560,7 +1560,7 @@ class ApiTests(unittest.TestCase):
         book = self.export_book()
         self.assertEqual(
             book.sheetnames,
-            ["Instrucciones", "Rutas", "Paradas", "Horarios", "Control", "Listas"],
+            ["Instrucciones", "Rutas", "Paradas", "Horarios", "Ruta nueva", "Control", "Listas"],
         )
         self.assertEqual(book["Listas"].sheet_state, "hidden")
         self.assertEqual([row[0] for row in book["Listas"].values], ["Escuela A", "Escuela B"])
@@ -1758,19 +1758,30 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(preview["valid"], preview["issues"])
         self.assertEqual(preview["routes"][0]["changes"], ["Auxiliar"])
 
+    @staticmethod
+    def fill_form(book, title, fields, stops, schedules=()):
+        """Fill a «Ruta nueva» sheet (a copy of the blank one when `title` is new)."""
+        if title in book.sheetnames:
+            ws = book[title]
+        else:
+            ws = book.copy_worksheet(book["Ruta nueva"])
+            ws.title = title
+        rows = {row[0].value: row[0].row for row in ws.iter_rows() if row[0].value}
+        for label, value in fields.items():
+            ws.cell(rows[label], 2).value = value
+        for header_label, values in (("Orden", stops), ("Colegio", schedules)):
+            header_row = rows[header_label]
+            header = [cell.value for cell in ws[header_row]]
+            for offset, record in enumerate(values, start=1):
+                for name, value in record.items():
+                    ws.cell(header_row + offset, header.index(name) + 1).value = value
+        return ws
+
     def test_routes_workbook_creates_new_routes_by_name_atomically(self):
         def new_route_book(*routes):
             book = self.export_book("?vacia=1")
-            for code, school in routes:
-                self.append_record(
-                    book["Rutas"],
-                    {
-                        "Código de ruta": code,
-                        "Comuna": "Rancagua",
-                        "Modo estudiantes": "Por parada",
-                    },
-                )
-                stops = (
+            for index, (code, school) in enumerate(routes):
+                stops = [
                     {"Orden": 1, "Nombre": "Parada Norte", "Básica": 3, "Latitud": -34.7},
                     {
                         "Orden": 2,
@@ -1779,28 +1790,30 @@ class ApiTests(unittest.TestCase):
                         "Media": 1,
                         "Latitud": -34.72 - int(code[-1]) / 100,
                     },
-                )
-                for values in stops:
-                    self.append_record(
-                        book["Paradas"],
-                        {
-                            "Código de ruta": code,
-                            "Tipo": "Parada",
-                            "Va al colegio": school,
-                            "Longitud": -71.0,
-                            **values,
-                        },
-                    )
-                self.append_record(
-                    book["Paradas"],
+                ]
+                stops = [
+                    {"Tipo": "Parada", "Va al colegio": school, "Longitud": -71.0, **values}
+                    for values in stops
+                ]
+                stops.append(
                     {
-                        "Código de ruta": code,
                         "Orden": 3,
                         "Tipo": "Colegio",
                         "Nombre": "Escuela A",
                         "Latitud": -34.75,
                         "Longitud": -71.2,
+                    }
+                )
+                self.fill_form(
+                    book,
+                    "Ruta nueva" if index == 0 else f"Ruta nueva ({index + 1})",
+                    {
+                        "Código de ruta": code,
+                        "Comuna": "Rancagua",
+                        "Modo estudiantes": "Por parada",
                     },
+                    stops,
+                    [{"Colegio": "Escuela A", "Entrada lun-jue": "08:00"}],
                 )
             return book
 
@@ -1836,7 +1849,7 @@ class ApiTests(unittest.TestCase):
         mixed = new_route_book(("R-003", "Escuela A"), ("R-004", "Escuela Z"))
         invalid = self.post_book("/api/imports/routes/preview", mixed).get_json()
         self.assertFalse(invalid["valid"])
-        self.assertEqual(invalid["issues"][0]["sheet"], "Paradas")
+        self.assertEqual(invalid["issues"][0]["sheet"], "Ruta nueva (2)")
         self.assertEqual(self.post_book("/api/imports/routes/apply", mixed).status_code, 400)
         self.assertEqual(self.rows("SELECT COUNT(*) FROM recorrido"), [(2,)])
         self.assertEqual(self.rows("SELECT COUNT(*) FROM parada"), before)
@@ -1873,6 +1886,45 @@ class ApiTests(unittest.TestCase):
         blocked = self.client.post("/api/imports/undo")
         self.assertEqual(blocked.status_code, 409)
         self.assertEqual(self.rows("SELECT requiere_auxiliar FROM recorrido"), [(1,)])
+
+    def test_new_routes_come_only_from_the_ruta_nueva_sheet(self):
+        # An old planilla that created routes in the Rutas sheet lists each of them.
+        book = self.export_book()
+        self.set_cell(book["Rutas"], 2, "Auxiliar", "Sí")
+        for code in ("R-050", "R-051"):
+            self.append_record(
+                book["Rutas"],
+                {
+                    "Código de ruta": code,
+                    "Comuna": "Rancagua",
+                    "Modo estudiantes": "Totales por nivel",
+                },
+            )
+        invalid = self.post_book("/api/imports/routes/preview", book).get_json()
+        self.assertEqual(
+            [(issue["sheet"], issue["row"]) for issue in invalid["issues"]],
+            [("Rutas", 3), ("Rutas", 4)],
+        )
+        self.assertIn("«Ruta nueva»", invalid["issues"][0]["message"])
+        self.assertEqual(invalid["error_routes"], ["R-050", "R-051"])
+        rest = self.post_book("/api/imports/routes/preview", book, omitir="R-050,R-051").get_json()
+        self.assertEqual([route["changes"] for route in rest["routes"]], [["Auxiliar"]])
+
+        # A form cannot reuse a code that exists, and an empty form is ignored.
+        book = self.export_book()
+        self.fill_form(book, "Ruta nueva", {"Código de ruta": "R-001"}, [])
+        existing = self.post_book("/api/imports/routes/preview", book).get_json()
+        self.assertEqual(
+            [(issue["sheet"], issue["message"]) for issue in existing["issues"]],
+            [
+                (
+                    "Ruta nueva",
+                    "La ruta R-001 ya existe. Usa otro código, o cámbiala en la hoja Rutas.",
+                )
+            ],
+        )
+        blank = self.post_book("/api/imports/routes/preview", self.export_book()).get_json()
+        self.assertTrue(blank["valid"], blank["issues"])
 
     def test_routes_workbook_errors_point_to_sheet_and_row(self):
         book = self.export_book()

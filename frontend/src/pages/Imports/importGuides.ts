@@ -1,18 +1,10 @@
 export const importGuideSteps = [
   {
-    element: '#import-title',
-    popover: {
-      title: 'Un solo Excel',
-      description:
-        'Descarga las rutas en <b>Exportar</b>, edita las columnas de encabezado azul y súbelo aquí. Para crear rutas, agrega filas con un código nuevo.',
-    },
-  },
-  {
     element: '#import-template',
     popover: {
-      title: 'Planilla vacía',
+      title: 'Parte de una planilla',
       description:
-        'Si vas a crear rutas desde cero, parte de esta planilla. La hoja Instrucciones explica cada columna.',
+        'Trae tus rutas para cambiarlas en las columnas azules, y una hoja «Ruta nueva» para crear una ruta. Para crear varias, duplica esa hoja. La hoja Instrucciones explica cada columna.',
     },
   },
   {

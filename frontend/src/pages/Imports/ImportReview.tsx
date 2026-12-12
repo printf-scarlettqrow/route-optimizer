@@ -207,7 +207,7 @@ export default function ImportReview({ review, busy, onApply, onForce, onOmit }:
           <AlertTriangle aria-hidden="true" />
           <p>
             Este archivo no tiene la hoja Control, así que no se puede saber si alguna ruta cambió en la app
-            después de descargarlo. Si dudas, descarga una planilla nueva en Exportar.
+            después de descargarlo. Si dudas, descarga una planilla nueva arriba.
           </p>
         </div>
       )}

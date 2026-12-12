@@ -3,9 +3,17 @@
   margin-inline: auto;
   color: var(--ink);
 }
-.panel {
+/* Controls on a fixed 320px column; the preview takes the rest of the 1200px canvas. */
+.layout {
   display: grid;
-  gap: 32px;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .titleWithHelp {
   display: flex;
@@ -16,26 +24,6 @@
 .titleWithHelp h2 {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
-}
-.exportLayout {
-  display: grid;
-  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
-}
-.exportScope,
-.sheetSection {
-  min-width: 0;
-}
-.exportScope {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.sheetSection h3 {
-  margin: 0;
-  font-size: 16px;
   font-weight: 600;
 }
 .filter {
@@ -63,94 +51,105 @@
 }
 .filter select:focus-visible {
   border-color: var(--action);
-}
-.filter select:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-.downloadButton {
-  align-self: flex-start;
-}
-.formats {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.formats legend {
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 500;
-}
-.format {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 12px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-.format:hover {
-  border-color: var(--uoh-300);
-}
-.format:has(input:checked) {
-  border-color: var(--action);
-  background: var(--action-tint);
-}
-.format:has(input:focus-visible) {
   outline: 2px solid var(--action);
   outline-offset: 2px;
 }
-.format input {
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  accent-color: var(--action);
+.downloadButton {
+  align-self: stretch;
 }
-.format span {
+.sheets {
+  margin-top: 8px;
+}
+.sheets h3 {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.sheets dl {
   display: grid;
-  gap: 2px;
+  gap: 8px;
+  margin: 0;
 }
-.format strong {
-  color: var(--ink);
+.sheets div {
+  display: grid;
+  gap: 1px;
+}
+.sheets dt {
   font-size: 14px;
   font-weight: 600;
 }
-.format small {
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.4;
-}
-.sheetList {
-  margin: 12px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--line-strong);
-  list-style: none;
-}
-.sheetList li {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.sheetList strong {
-  font-size: 14px;
-  font-weight: 500;
-}
-.sheetList p {
+.sheets dd {
   margin: 0;
   color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.preview {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+.previewHead h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.previewHead p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
+}
+.previewHead strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 9px 12px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.table thead th {
+  padding-top: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.table tbody th {
+  font-weight: 600;
+}
+.table td {
+  color: var(--ink-2);
+}
+.table .number {
+  padding-right: 0;
+  padding-left: 12px;
+  text-align: right;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.muted {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
 }
 .error,
 .success {
@@ -167,10 +166,6 @@
   color: var(--negative);
   background: var(--negative-tint);
 }
-.success a {
-  color: inherit;
-  font-weight: 600;
-}
 .success {
   color: var(--positive);
   background: var(--positive-tint);
@@ -182,26 +177,31 @@
   flex: 0 0 auto;
   margin-top: 1px;
 }
-@media (max-width: 900px) {
-  .exportLayout {
+@media (max-width: 960px) {
+  .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-  .exportScope {
+  .controls {
     max-width: 420px;
   }
 }
 @media (max-width: 600px) {
-  .downloadButton {
-    align-self: stretch;
-  }
-  .sheetList li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+  .preview {
+    padding: 16px;
   }
 }
-.muted {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 13px;
+@media (max-width: 600px) {
+  .optional {
+    display: none;
+  }
+  .table {
+    font-size: 13px;
+  }
+  .table thead th {
+    white-space: normal;
+  }
+  .table .number {
+    padding-left: 8px;
+  }
 }

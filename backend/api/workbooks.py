@@ -103,8 +103,9 @@ def invalid_response(issues, plan=None):
     With that list the user can import the rest of the file and fix those routes later.
     """
     codes = {getattr(item.get("row"), "code", None) for item in issues}
-    known = set(plan.codes) if plan else set()
-    error_routes = sorted(codes) if codes <= known and known - codes else []
+    importable = set(plan.codes) - codes if plan else set()
+    omittable = (set(plan.codes) | plan.rejected) if plan else set()
+    error_routes = sorted(codes) if codes <= omittable and importable else []
     return jsonify(valid=False, issues=public_issues(issues), error_routes=error_routes), 400
 
 
