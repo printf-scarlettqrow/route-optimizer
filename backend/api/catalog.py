@@ -7,6 +7,7 @@ from ..coordinates import coordinate_key, is_valid_coordinate
 from ..database import db, transaction
 from ..domain import commune_names, create_commune, get_commune
 from ..errors import ApiError
+from ..route_versions import save_version
 from ..validation import body
 
 blueprint = Blueprint("catalog", __name__)
@@ -308,6 +309,10 @@ def replace_stop(stop_id):
                 "quita una de las dos paradas de ese recorrido primero.",
                 409,
             )
+        for (route_id,) in connection.execute(
+            "SELECT DISTINCT recorrido_id FROM recorrido_parada WHERE parada_id = ?", (stop_id,)
+        ).fetchall():
+            save_version(connection, route_id, "Parada reemplazada")
         affected_routes = invalidate_routes_for_coordinate_change(connection, stop_id)
         connection.execute(
             "UPDATE recorrido_parada SET parada_id = ? WHERE parada_id = ?",

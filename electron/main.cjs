@@ -1,9 +1,10 @@
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, session, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
+const { enableTileCache } = require('./tileCache.cjs');
 
 const projectRoot = path.resolve(__dirname, '..');
 let backendProcess;
@@ -151,6 +152,7 @@ async function startDesktop() {
   const port = await availablePort();
   launchBackend(paths, databasePath, port);
   appUrl = await waitForBackend(port);
+  enableTileCache(session.defaultSession, path.join(app.getPath('userData'), 'mapas'));
   createWindow();
 }
 

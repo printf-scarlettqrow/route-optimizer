@@ -53,6 +53,7 @@ import type { FlyRequest } from './CatalogMap';
 import CatalogFormDialog from './CatalogFormDialog';
 import CatalogDeleteDialog from './CatalogDeleteDialog';
 import ReplaceStopDialog from './ReplaceStopDialog';
+import { distanceMeters, formatDistance, NEARBY_METERS, nearbyById } from './coordinates';
 import styles from './CatalogBrowser.module.css';
 
 const CatalogMap = lazy(() => import('./CatalogMap'));
@@ -160,10 +161,26 @@ export default function CatalogBrowser({ kind, description, load }: Props) {
   );
   const hasUnassigned = items.some((item) => communesFor(item).length === 0);
   const hasUnnamed = items.some((item) => isUnnamed(item, kind));
+  const nearby = useMemo(() => nearbyById(items), [items]);
   const visibleItems = useMemo(
-    () => sortRecords(filterRecords(items, filters, kind), sort, kind),
-    [items, filters, sort, kind],
+    () => sortRecords(filterRecords(items, filters, kind, new Set(nearby.keys())), sort, kind),
+    [items, filters, sort, kind, nearby],
   );
+  // While creating or editing: another record of this kind already at (almost) the same spot.
+  const formLat = Number(formValues.lat);
+  const formLng = Number(formValues.lng);
+  const formNearest =
+    formRecord !== undefined &&
+    formValues.lat.trim() &&
+    formValues.lng.trim() &&
+    Number.isFinite(formLat + formLng)
+      ? items
+          .filter(hasCoordinates)
+          .filter((item) => item.id !== formRecord?.id)
+          .map((item) => ({ item, meters: distanceMeters({ lat: formLat, lng: formLng }, item) }))
+          .filter(({ meters }) => meters < NEARBY_METERS)
+          .sort((a, b) => a.meters - b.meters)[0]
+      : undefined;
   // The card follows the chosen record, or the first visible one when that record is filtered out.
   const selectedItem = visibleItems.find((item) => item.id === selectedId) ?? visibleItems[0] ?? null;
   const mapPoints = useMemo(
@@ -283,6 +300,7 @@ export default function CatalogBrowser({ kind, description, load }: Props) {
             communeOptions={communeOptions}
             hasUnassigned={hasUnassigned}
             hasUnnamed={hasUnnamed}
+            nearbyCount={nearby.size}
             routeOptions={routeOptions}
             onChange={setFilters}
             onSortChange={setSort}
@@ -331,6 +349,8 @@ export default function CatalogBrowser({ kind, description, load }: Props) {
             <CatalogRecordCard
               key={selectedItem.id}
               kind={kind}
+              nearby={nearby.get(selectedItem.id) ?? []}
+              onSelectNearby={selectFromList}
               item={selectedItem}
               collapsed={cardCollapsed}
               onToggleCollapsed={() => setCardCollapsed((collapsed) => !collapsed)}
@@ -387,6 +407,14 @@ export default function CatalogBrowser({ kind, description, load }: Props) {
         saving={saving}
         error={mutationError}
         onChange={setFormValues}
+        notice={
+          formNearest && (
+            <p className={styles.cardWarning} role="status">
+              Ya existe <b>{displayName(formNearest.item, kind)}</b> a {formatDistance(formNearest.meters)}.
+              Revisa que no sea el mismo lugar.
+            </p>
+          )
+        }
         onSubmit={saveRecord}
         onClose={closeForm}
       />

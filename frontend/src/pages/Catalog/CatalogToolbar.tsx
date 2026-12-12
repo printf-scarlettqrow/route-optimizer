@@ -11,6 +11,8 @@ type Props = {
   communeOptions: string[];
   hasUnassigned: boolean;
   hasUnnamed: boolean;
+  /** Records with another one closer than NEARBY_METERS. */
+  nearbyCount: number;
   routeOptions: string[];
   onChange: (filters: CatalogFilters) => void;
   onSortChange: (sort: CatalogSortKey) => void;
@@ -23,6 +25,7 @@ export default function CatalogToolbar({
   communeOptions,
   hasUnassigned,
   hasUnnamed,
+  nearbyCount,
   routeOptions,
   onChange,
   onSortChange,
@@ -89,6 +92,16 @@ export default function CatalogToolbar({
               onChange={(event) => onChange({ ...filters, unnamed: event.target.checked })}
             />
             Solo sin nombre
+          </label>
+        )}
+        {nearbyCount > 0 && (
+          <label className={styles.toggleFilter}>
+            <input
+              type="checkbox"
+              checked={filters.nearby}
+              onChange={(event) => onChange({ ...filters, nearby: event.target.checked })}
+            />
+            {plural === 'paradas' ? 'Muy cercanas' : 'Muy cercanos'} ({nearbyCount})
           </label>
         )}
       </div>

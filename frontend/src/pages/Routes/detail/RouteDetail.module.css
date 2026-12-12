@@ -373,6 +373,23 @@
 .mapsUnavailable {
   font-size: 12px;
 }
+.scheduleLine {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* Estimated time at each point, right-aligned so the column reads like a timetable. */
+.stepTime {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.timelineSchool .stepTime {
+  color: var(--ink);
+  font-weight: 650;
+}
 
 /* Itinerary as a timeline: a rail joins the numbered stops and ends at the school squares. */
 .timeline {
@@ -387,7 +404,7 @@
 .timeline li {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   min-height: 56px;
@@ -597,6 +614,47 @@
   color: var(--ink-2);
   background: var(--surface-2);
   font-size: 14px;
+}
+
+/* Versions dialog: one row per earlier version, newest first. */
+.versions {
+  display: grid;
+  max-height: min(420px, 60vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.versions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.versions li:last-child {
+  border-bottom: 0;
+}
+.versions span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.versions strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.versions small {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.versionsEmpty {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 @media (max-width: 900px) {

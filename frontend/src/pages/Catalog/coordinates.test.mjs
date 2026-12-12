@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { distanceMeters, formatDistance, parseCoordinates } from './coordinates.ts';
+import { distanceMeters, formatDistance, nearbyById, parseCoordinates } from './coordinates.ts';
 
 test('reads plain decimal coordinates', () => {
   assert.deepEqual(parseCoordinates(' -34.61667, -71.11667 '), { lat: -34.61667, lng: -71.11667 });
@@ -33,4 +33,24 @@ test('measures short distances between nearby stops', () => {
   assert.ok(Math.abs(meters - 111.2) < 0.5, `got ${meters}`);
   assert.equal(formatDistance(meters), '111 m');
   assert.equal(formatDistance(12_345), '12,3 km');
+});
+
+test('pairs points closer than 50 m both ways, nearest first, and skips points without coordinates', () => {
+  const nearby = nearbyById([
+    { id: 1, lat: -34.17, lng: -70.74 },
+    { id: 2, lat: -34.1702, lng: -70.74 }, // about 22 m from 1
+    { id: 3, lat: -34.1701, lng: -70.74 }, // about 11 m from 1
+    { id: 4, lat: -34.18, lng: -70.74 }, // over 1 km away
+    { id: 5, lat: null, lng: null },
+  ]);
+  assert.deepEqual(
+    nearby.get(1).map((point) => point.item.id),
+    [3, 2],
+  );
+  assert.deepEqual(
+    nearby.get(2).map((point) => point.item.id),
+    [3, 1],
+  );
+  assert.equal(nearby.has(4), false);
+  assert.equal(nearby.has(5), false);
 });

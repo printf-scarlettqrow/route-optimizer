@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Aplicación local para planificar recorridos escolares",
+  "author": "Universidad de O'Higgins",
+  "license": "UNLICENSED",
   "main": "electron/main.cjs",
   "scripts": {
     "build:frontend": "npm --prefix frontend run build",
@@ -18,11 +20,13 @@
   "build": {
     "appId": "cl.uoh.rutas",
     "productName": "UOH Rutas",
+    "copyright": "Copyright © 2026 Universidad de O'Higgins",
     "directories": {
       "output": "desktop-release"
     },
     "files": [
       "electron/main.cjs",
+      "electron/tileCache.cjs",
       "package.json"
     ],
     "extraResources": [
@@ -53,6 +57,10 @@
       {
         "from": "THIRD_PARTY_LICENSES.md",
         "to": "licencias/THIRD_PARTY_LICENSES.md"
+      },
+      {
+        "from": "LICENSE",
+        "to": "licencias/LICENSE-UOH-Rutas.txt"
       }
     ],
     "mac": {

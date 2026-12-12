@@ -19,6 +19,8 @@ export type RouteDetailModel = {
   distanceKm: number | null;
   googleMapsUrl: string | null;
   googleMapsNote: string | null;
+  /** Estimated minute of the day at each waypoint, aligned with `waypoints`; null when unknown. */
+  arrivals: number[] | null;
 };
 
 /** Map, itinerary and link data for the order currently shown in the route detail. */
@@ -87,6 +89,7 @@ export function routeDetailModel(route: ApiRoute, mapOrder: RouteMapOrder): Rout
         : waypoints.length > 11
           ? 'Google Maps admite hasta 9 paradas intermedias por enlace.'
           : null,
+    arrivals: (displayedOrder === 'original' ? route.arrivals?.original : route.arrivals?.optimized) ?? null,
   };
 }
 

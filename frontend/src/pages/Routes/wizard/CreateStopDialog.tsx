@@ -5,7 +5,7 @@ import type { ComunaCode } from '../../../types/dashboard';
 import type { StopCatalogRecord } from '../../../types/routes';
 import CatalogFormDialog from '../../Catalog/CatalogFormDialog';
 import type { CatalogFormValues } from '../../Catalog/catalogRecords';
-import { distanceMeters, formatDistance } from '../../Catalog/coordinates';
+import { distanceMeters, formatDistance, NEARBY_METERS } from '../../Catalog/coordinates';
 import styles from './RouteWizard.module.css';
 
 export type StopPrefill = { name?: string; latitude?: number; longitude?: number };
@@ -17,9 +17,6 @@ type Props = {
   onCreated: (stop: StopCatalogRecord, created: boolean) => void;
   onClose: () => void;
 };
-
-// Closer than this, a new stop is probably the same place under another name.
-const DUPLICATE_METERS = 50;
 
 /** Creates a catalog stop from the route wizard and hands it back to be added to the route. */
 export default function CreateStopDialog({ prefill, comuna, onCreated, onClose }: Props) {
@@ -58,7 +55,7 @@ export default function CreateStopDialog({ prefill, comuna, onCreated, onClose }
               { lat: stop.coordinate.latitude, lng: stop.coordinate.longitude },
             ),
           }))
-          .filter(({ meters }) => meters < DUPLICATE_METERS)
+          .filter(({ meters }) => meters < NEARBY_METERS)
           .sort((a, b) => a.meters - b.meters)[0]
       : undefined;
 

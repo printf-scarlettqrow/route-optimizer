@@ -1,0 +1,134 @@
+.page {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+/* Same frame as Exportar: actions on a 320px column, the list in the rest. */
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.controls h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.folder h3 {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.folder p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.list {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+.list h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.table thead th {
+  padding-top: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.table tbody th {
+  font-weight: 600;
+}
+.table td {
+  color: var(--ink-2);
+}
+.table .number {
+  text-align: right;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.muted {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.error,
+.success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.error {
+  color: var(--negative);
+  background: var(--negative-tint);
+}
+.success {
+  color: var(--positive);
+  background: var(--positive-tint);
+}
+.error svg,
+.success svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .controls {
+    max-width: 420px;
+  }
+}

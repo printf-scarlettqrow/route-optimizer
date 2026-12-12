@@ -406,6 +406,49 @@
   font-size: 13px;
   line-height: 1.45;
 }
+/* Another record within NEARBY_METERS: same tint as the warning, with the names as links to them. */
+.cardNearby {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--warning);
+  background: var(--warning-tint);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cardNearby p,
+.cardNearby ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cardNearby li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cardNearby button {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cardNearby button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
 .cardRoutes h3 {
   margin: 0 0 6px;
   color: var(--ink-3);

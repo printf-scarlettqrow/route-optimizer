@@ -11,6 +11,7 @@ import {
   type CatalogKind,
   type CatalogRecord,
 } from './catalogRecords';
+import { formatDistance, type NearbyPoint } from './coordinates';
 import styles from './CatalogBrowser.module.css';
 
 type Props = {
@@ -22,6 +23,9 @@ type Props = {
   onDelete: () => void;
   /** Stops only: swap this stop for another on every route that uses it. */
   onReplace?: () => void;
+  /** Records of the same kind closer than NEARBY_METERS, nearest first. */
+  nearby: NearbyPoint<CatalogRecord>[];
+  onSelectNearby: (id: number) => void;
 };
 
 export default function CatalogRecordCard({
@@ -32,6 +36,8 @@ export default function CatalogRecordCard({
   onEdit,
   onDelete,
   onReplace,
+  nearby,
+  onSelectNearby,
 }: Props) {
   const [copied, setCopied] = useState(false);
   const title = displayName(item, kind);
@@ -97,6 +103,31 @@ export default function CatalogRecordCard({
             <p className={styles.cardWarning}>
               Sin coordenadas: no aparece en el mapa. Usa Editar para ubicar{pronoun}.
             </p>
+          )}
+
+          {nearby.length > 0 && (
+            <div className={styles.cardNearby} role="note">
+              <p>
+                {kind === 'stops' ? 'Muy cerca de otra parada' : 'Muy cerca de otro establecimiento'}. Si es
+                el mismo lugar,{' '}
+                {routeCount === 0
+                  ? `elimína${pronoun}`
+                  : onReplace
+                    ? 'usa Reemplazar'
+                    : 'corrige la ubicación'}
+                .
+              </p>
+              <ul>
+                {nearby.map((point) => (
+                  <li key={point.item.id}>
+                    <button type="button" onClick={() => onSelectNearby(point.item.id)}>
+                      {displayName(point.item, kind)}
+                    </button>
+                    <span>{formatDistance(point.meters)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           <div className={styles.cardRoutes}>

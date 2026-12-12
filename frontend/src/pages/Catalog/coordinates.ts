@@ -39,3 +39,26 @@ export function formatDistance(meters: number) {
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} km`;
 }
+
+// Closer than this, two points are probably the same place under another name.
+export const NEARBY_METERS = 50;
+
+type Located = { id: number; lat: number | null; lng: number | null };
+export type NearbyPoint<T> = { item: T; meters: number };
+
+/** For each point, the other points closer than NEARBY_METERS, nearest first; points without any are left out. */
+export function nearbyById<T extends Located>(items: T[]): Map<number, NearbyPoint<T>[]> {
+  const located = items.filter((item) => item.lat !== null && item.lng !== null) as (T & Coordinates)[];
+  const nearby = new Map<number, NearbyPoint<T>[]>();
+  const add = (id: number, point: NearbyPoint<T>) => nearby.set(id, [...(nearby.get(id) ?? []), point]);
+  for (const [index, a] of located.entries()) {
+    for (const b of located.slice(index + 1)) {
+      const meters = distanceMeters(a, b);
+      if (meters >= NEARBY_METERS) continue;
+      add(a.id, { item: b, meters });
+      add(b.id, { item: a, meters });
+    }
+  }
+  for (const points of nearby.values()) points.sort((a, b) => a.meters - b.meters);
+  return nearby;
+}

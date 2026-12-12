@@ -5,7 +5,7 @@ import MapLegend from '../components/MapLegend';
 import type { MapFocus } from '../components/RouteMap';
 import { tourSteps } from '../guidedTour';
 import { RouteMap } from '../lazyComponents';
-import { formatKm } from '../routeDisplay';
+import { formatClock, formatKm } from '../routeDisplay';
 import type { RouteMapOrder } from '../types';
 import styles from './RouteDetail.module.css';
 import RouteGuide from './RouteGuide';
@@ -132,6 +132,14 @@ export default function RouteOverview({ route, model, onMapOrderChange }: Props)
               </span>
             )}
           </p>
+          {/* Same assumptions as backend/route_schedule.py. */}
+          {model.arrivals && (
+            <p className={styles.scheduleLine}>
+              Salida {formatClock(model.arrivals[0])}, llegada{' '}
+              {formatClock(model.arrivals[model.arrivals.length - 1])}. Horas estimadas a 30 km/h, con 1
+              minuto por parada.
+            </p>
+          )}
         </header>
         {guideIndex === null ? (
           <>
@@ -204,6 +212,13 @@ function ItineraryItem({ route, waypoint, index, model, twoSchools }: ItineraryI
         ? (model.schoolNames[model.schoolIds[served[0]]] ?? 'Colegio')
         : null;
   const droppedOff = waypoint.isSchool ? route.schoolStudentCounts?.[String(waypoint.schoolId)] : null;
+  const arrival = model.arrivals?.[index];
+  const entry = waypoint.isSchool ? route.schoolEntryMinutes?.[String(waypoint.schoolId)] : null;
+  const early = arrival !== undefined && entry != null ? entry - arrival : 0;
+  const schoolFacts = [
+    droppedOff != null && `Bajan ${droppedOff} ${droppedOff === 1 ? 'estudiante' : 'estudiantes'}`,
+    entry != null && `Entra ${formatClock(entry)}${early > 0 ? `, llega ${early} min antes` : ''}`,
+  ].filter((fact): fact is string => Boolean(fact));
 
   return (
     <li className={waypoint.isSchool ? styles.timelineSchool : undefined}>
@@ -213,9 +228,11 @@ function ItineraryItem({ route, waypoint, index, model, twoSchools }: ItineraryI
       <span className={styles.stepBody}>
         <strong>{waypointName(waypoint, index)}</strong>
         {waypoint.isSchool
-          ? droppedOff != null && (
+          ? schoolFacts.length > 0 && (
               <small>
-                Bajan {droppedOff} {droppedOff === 1 ? 'estudiante' : 'estudiantes'}
+                {schoolFacts.map((fact) => (
+                  <span key={fact}>{fact}</span>
+                ))}
               </small>
             )
           : (servedLabel || studentsHere !== null) && (
@@ -234,6 +251,7 @@ function ItineraryItem({ route, waypoint, index, model, twoSchools }: ItineraryI
               </small>
             )}
       </span>
+      {arrival !== undefined && <time className={styles.stepTime}>{formatClock(arrival)}</time>}
     </li>
   );
 }

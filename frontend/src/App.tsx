@@ -7,6 +7,7 @@ import StopsPage from './pages/Stops';
 import ExportPage from './pages/Export';
 import ImportsPage from './pages/Imports';
 import HelpPage from './pages/Help';
+import BackupsPage from './pages/Backups';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="paradas" element={<StopsPage />} />
         <Route path="exportar" element={<ExportPage />} />
         <Route path="importaciones" element={<ImportsPage />} />
+        <Route path="respaldos" element={<BackupsPage />} />
         <Route path="ayuda" element={<HelpPage />} />
       </Route>
     </Routes>

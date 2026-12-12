@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import type { TourStep } from '../guidedTour';
+import { formatClock } from '../routeDisplay';
 import styles from './RouteDetail.module.css';
 import { waypointName } from './routeDetailModel';
 import type { RouteDetailModel } from './routeDetailModel';
@@ -48,6 +49,8 @@ export default function RouteGuide({ model, steps, index, onMove, onExit }: Prop
   }, [index, last, onMove, onExit]);
 
   const facts: [string, string][] = [];
+  const arrival = model.arrivals?.[index];
+  if (arrival !== undefined) facts.push(['Hora estimada', formatClock(arrival)]);
   if (step.legKm !== null && previous)
     facts.push(['Tramo', `${km(step.legKm)} desde ${waypointName(previous, index - 1)}`]);
   if (step.cumulativeKm !== null && model.distanceKm !== null)

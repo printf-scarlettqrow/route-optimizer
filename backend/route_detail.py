@@ -7,6 +7,7 @@ from .domain import STUDENT_LEVELS
 from .errors import ApiError
 from .osrm import OSRMUnavailable
 from .road_network import road_geometry
+from .route_schedule import route_arrivals
 from .route_summaries import route_summary
 
 
@@ -150,8 +151,9 @@ def route_detail(connection, code):
         raise ApiError(f"No existe el recorrido {code!r}.", 404)
     summary = route_summary(connection, row)
     school_rows = connection.execute(
-        "SELECT c.id, p.nombre FROM recorrido_colegio rc "
+        "SELECT c.id, p.nombre, h.entrada_lunes_jueves_min FROM recorrido_colegio rc "
         "JOIN colegio c ON c.id = rc.colegio_id JOIN parada p ON p.id = c.parada_id "
+        "LEFT JOIN horario_colegio h ON h.id = rc.horario_id "
         "WHERE rc.recorrido_id = ? ORDER BY c.id",
         (row["id"],),
     ).fetchall()
@@ -192,6 +194,7 @@ def route_detail(connection, code):
                     "nombre": school["nombre"],
                     "total_estudiantes": school_totals[school["id"]],
                     "estudiantes_por_nivel": school_levels[school["id"]],
+                    "entrada_min": school["entrada_lunes_jueves_min"],
                 }
                 for school in school_rows
             ],
@@ -204,4 +207,7 @@ def route_detail(connection, code):
         "optimized_geometry": geometry_for(optimized) if optimized else None,
         # Strategy behind a two-school route's optimized order; None when unknown or one school.
         "enfoque": approach["enfoque"] if approach else None,
+        # Estimated minute of the day at each stop of each order (see route_schedule).
+        "arrivals_original": route_arrivals(connection, row["id"], summary["stops"]),
+        "arrivals_optimized": route_arrivals(connection, row["id"], summary["optimized_order"]),
     }

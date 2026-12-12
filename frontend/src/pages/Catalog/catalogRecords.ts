@@ -6,11 +6,24 @@ export type CatalogRecord =
   | Pick<Establishment, 'id' | 'name' | 'comuna' | 'lat' | 'lng' | 'routeCodes'>
   | Pick<Stop, 'id' | 'name' | 'comuna' | 'lat' | 'lng' | 'routeCodes'>;
 export type CatalogFormValues = { name: string; comuna: string; lat: string; lng: string };
-export type CatalogFilters = { query: string; commune: string; route: string; unnamed: boolean };
+export type CatalogFilters = {
+  query: string;
+  commune: string;
+  route: string;
+  unnamed: boolean;
+  /** Only records with another of the same kind closer than NEARBY_METERS. */
+  nearby: boolean;
+};
 export type CatalogSortKey = 'name' | 'commune' | 'routes';
 
 export const emptyFormValues: CatalogFormValues = { name: '', comuna: '', lat: '', lng: '' };
-export const allFilters: CatalogFilters = { query: '', commune: 'all', route: 'all', unnamed: false };
+export const allFilters: CatalogFilters = {
+  query: '',
+  commune: 'all',
+  route: 'all',
+  unnamed: false,
+  nearby: false,
+};
 export const sortLabels: Record<CatalogSortKey, string> = {
   name: 'Orden alfabético',
   commune: 'Por comuna',
@@ -93,11 +106,20 @@ export function displayName(item: CatalogRecord, kind: CatalogKind) {
 
 export function hasActiveFilters(filters: CatalogFilters) {
   return (
-    Boolean(filters.query.trim()) || filters.commune !== 'all' || filters.route !== 'all' || filters.unnamed
+    Boolean(filters.query.trim()) ||
+    filters.commune !== 'all' ||
+    filters.route !== 'all' ||
+    filters.unnamed ||
+    filters.nearby
   );
 }
 
-export function filterRecords(items: CatalogRecord[], filters: CatalogFilters, kind: CatalogKind) {
+export function filterRecords(
+  items: CatalogRecord[],
+  filters: CatalogFilters,
+  kind: CatalogKind,
+  nearbyIds: ReadonlySet<number> = new Set(),
+) {
   const query = normalize(filters.query);
   return items.filter((item) => {
     const communes = communesFor(item);
@@ -117,7 +139,8 @@ export function filterRecords(items: CatalogRecord[], filters: CatalogFilters, k
       (filters.commune === 'all' ||
         (filters.commune === 'unassigned' ? communes.length === 0 : communes.includes(filters.commune))) &&
       (filters.route === 'all' || item.routeCodes.includes(filters.route)) &&
-      (!filters.unnamed || isUnnamed(item, kind))
+      (!filters.unnamed || isUnnamed(item, kind)) &&
+      (!filters.nearby || nearbyIds.has(item.id))
     );
   });
 }

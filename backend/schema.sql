@@ -113,3 +113,12 @@ CREATE TABLE comparacion_parada (
     PRIMARY KEY (recorrido_id, configuracion, posicion),
     FOREIGN KEY (recorrido_parada_id, recorrido_id) REFERENCES recorrido_parada(id, recorrido_id)
 );
+
+-- The route as it was right before each change made in the app (newest kept per route).
+CREATE TABLE version_recorrido (
+    id INTEGER PRIMARY KEY,
+    recorrido_id INTEGER NOT NULL REFERENCES recorrido(id) ON DELETE CASCADE,
+    creada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    motivo TEXT NOT NULL,
+    datos TEXT NOT NULL
+);

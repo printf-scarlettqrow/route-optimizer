@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import HelpTour from '../../components/layout/HelpTour';
-import { comunaName, getRoutes } from '../../data/catalog';
+import { comunaName, getRoute, getRoutes } from '../../data/catalog';
 import { readRouteCreationSession } from '../../data/routeCreationDraft';
 import type { ApiRoute } from '../../types/routes';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -197,6 +197,11 @@ export default function RoutesPage() {
             exportingRouteCode={routeExport.exportingRouteCode}
             exportError={routeExport.exportError}
             onExport={(code) => void routeExport.exportRoute(code)}
+            onRestored={async (code) => {
+              const [route, routes] = await Promise.all([getRoute(code), getRoutes()]);
+              historical.setRoutes(routes);
+              selected.setRoute(route);
+            }}
           />
         ) : (
           <RouteDetailLoading error={selected.error} onBack={() => setMode('list')} />

@@ -219,6 +219,17 @@ def migrate_comparison_approach(connection):
         )
 
 
+def migrate_route_versions(connection):
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS version_recorrido ("
+        "id INTEGER PRIMARY KEY, "
+        "recorrido_id INTEGER NOT NULL REFERENCES recorrido(id) ON DELETE CASCADE, "
+        "creada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+        "motivo TEXT NOT NULL, "
+        "datos TEXT NOT NULL)"
+    )
+
+
 def migrate_database(source_data_dir):
     """Bring the database opened by the current app up to the current schema."""
     workbook_file = source_data_dir / "rutas.xlsx"
@@ -234,3 +245,4 @@ def migrate_database(source_data_dir):
         migrate_route_communes(connection)
         migrate_stop_communes(connection)
         migrate_comparison_approach(connection)
+        migrate_route_versions(connection)

@@ -1887,6 +1887,67 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(blocked.status_code, 409)
         self.assertEqual(self.rows("SELECT requiere_auxiliar FROM recorrido"), [(1,)])
 
+    def test_route_change_can_be_reverted_from_its_versions(self):
+        before = self.client.get("/api/routes/R-001").get_json()
+        book = self.export_book()
+        self.set_cell(book["Rutas"], 2, "Auxiliar", "Sí")
+        self.post_book("/api/imports/routes/apply", book)
+        versions = self.client.get("/api/routes/R-001/versions").get_json()["versions"]
+        self.assertEqual([version["reason"] for version in versions], ["Actualizada desde Excel"])
+
+        restored = self.client.post(f"/api/routes/R-001/versions/{versions[0]['id']}/restore")
+        self.assertEqual(restored.status_code, 200)
+        after = restored.get_json()["route"]
+        self.assertEqual(self.rows("SELECT requiere_auxiliar FROM recorrido"), [(0,)])
+        # Same stops in the same order, with their distances.
+        self.assertEqual(
+            [stop["nombre"] for stop in after["original"]],
+            [stop["nombre"] for stop in before["original"]],
+        )
+        self.assertEqual(after["distance_original_km"], before["distance_original_km"])
+        self.assertEqual(
+            [
+                version["reason"]
+                for version in self.client.get("/api/routes/R-001/versions").get_json()["versions"]
+            ],
+            ["Antes de volver a una versión anterior", "Actualizada desde Excel"],
+        )
+        self.assertEqual(
+            self.client.post("/api/routes/R-001/versions/999/restore").status_code, 404
+        )
+
+    def test_only_the_last_ten_versions_of_a_route_are_kept(self):
+        from backend.route_versions import save_version
+
+        with sqlite3.connect(self.database_path) as connection:
+            for number in range(12):
+                save_version(connection, 1, f"Cambio {number}")
+        reasons = [row[0] for row in self.rows("SELECT motivo FROM version_recorrido ORDER BY id")]
+        self.assertEqual(reasons, [f"Cambio {number}" for number in range(2, 12)])
+
+    def test_manual_backup_restores_data_and_keeps_a_copy_of_what_it_replaced(self):
+        created = self.client.post("/api/backups")
+        self.assertEqual(created.status_code, 201)
+        name = created.get_json()["name"]
+        with sqlite3.connect(self.database_path) as connection:
+            connection.execute("UPDATE recorrido SET requiere_auxiliar = 1")
+
+        restored = self.client.post(f"/api/backups/{name}/restore").get_json()
+        self.assertEqual(self.rows("SELECT requiere_auxiliar FROM recorrido"), [(0,)])
+        listed = self.client.get("/api/backups").get_json()["backups"]
+        self.assertEqual(
+            sorted((backup["name"], backup["label"]) for backup in listed),
+            sorted([(name, "Manual"), (restored["safety"], "Antes de restaurar")]),
+        )
+        # Restoring the safety copy brings back the change the restore replaced.
+        self.client.post(f"/api/backups/{restored['safety']}/restore")
+        self.assertEqual(self.rows("SELECT requiere_auxiliar FROM recorrido"), [(1,)])
+
+        for bad in ("../routes.db", "otro.db"):
+            self.assertEqual(self.client.post(f"/api/backups/{bad}/restore").status_code, 404)
+        self.assertEqual(self.client.delete(f"/api/backups/{name}").status_code, 200)
+        self.assertEqual(self.client.post(f"/api/backups/{name}/restore").status_code, 404)
+
     def test_new_routes_come_only_from_the_ruta_nueva_sheet(self):
         # An old planilla that created routes in the Rutas sheet lists each of them.
         book = self.export_book()

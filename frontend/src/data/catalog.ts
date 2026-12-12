@@ -148,6 +148,7 @@ type ApiRouteDetail = {
       nombre: string;
       total_estudiantes: number | null;
       estudiantes_por_nivel: StudentCategoryCounts | null;
+      entrada_min: number | null;
     }[];
   };
   original: ApiRouteDetailStop[];
@@ -157,6 +158,8 @@ type ApiRouteDetail = {
   original_geometry: RouteGeometry | null;
   optimized_geometry: RouteGeometry | null;
   enfoque: string | null;
+  arrivals_original: number[] | null;
+  arrivals_optimized: number[] | null;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -275,6 +278,10 @@ function routeDetail(detail: ApiRouteDetail, establishments: Establishment[]): A
     originalGeometry: detail.original_geometry,
     optimalGeometry: detail.optimized_geometry,
     approach: detail.enfoque,
+    arrivals: { original: detail.arrivals_original, optimized: detail.arrivals_optimized },
+    schoolEntryMinutes: Object.fromEntries(
+      detail.route.colegios.map((school) => [String(school.id), school.entrada_min]),
+    ),
     waypoints,
     waypointCount: originalWaypoints.length,
     nonSchoolStopCount: originalWaypoints.filter((stop) => !stop.isSchool).length,

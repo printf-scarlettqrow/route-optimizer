@@ -4,6 +4,7 @@ from .coordinates import coordinate_key, is_valid_coordinate
 from .domain import STUDENT_LEVELS
 from .route_imports import MODE_ERROR, STUDENT_MODES, parse_whole_number, record_route_code
 from .route_persistence import apply_schedules
+from .route_versions import save_version
 from .route_workbook import LEVEL_HEADERS, TIME_HEADERS
 from .spreadsheets import is_blank, norm, parse_bool, parse_time
 
@@ -428,6 +429,7 @@ def validate_records(connection, sheets, issues):
 
 def apply_route_update(connection, route):
     route_id = route["route_id"]
+    save_version(connection, route_id, "Actualizada desde Excel")
     current_positions = {
         row["id"]: row["posicion"]
         for row in connection.execute(

@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { ArrowLeft, FileSpreadsheet, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, FileSpreadsheet, History, Pencil, Trash2 } from 'lucide-react';
 import { comunaName } from '../../../data/catalog';
 import type { ApiRoute } from '../../../types/routes';
 import { RouteComparisons } from '../lazyComponents';
@@ -11,6 +11,7 @@ import RouteHero from './RouteHero';
 import RouteOverview from './RouteOverview';
 import { routeDetailModel } from './routeDetailModel';
 import RouteStudentSummary from './RouteStudentSummary';
+import RouteVersionsDialog from './RouteVersionsDialog';
 
 type DetailTab = 'map' | 'students' | 'comparison';
 
@@ -25,6 +26,8 @@ type Props = {
   exportingRouteCode: string | null;
   exportError: string;
   onExport: (code: string) => void;
+  /** Reloads the route after an earlier version was put back. */
+  onRestored: (code: string) => Promise<void>;
 };
 
 export default function RouteDetail({
@@ -38,8 +41,10 @@ export default function RouteDetail({
   exportingRouteCode,
   exportError,
   onExport,
+  onRestored,
 }: Props) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
   const [tab, setTab] = useState<DetailTab>('map');
   const model = routeDetailModel(route, mapOrder);
   const comunaLabel = comunaName(route.comuna);
@@ -65,6 +70,15 @@ export default function RouteDetail({
               onClick={() => setDeleteDialogOpen(true)}
             >
               <Trash2 aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={styles.bandIconButton}
+              aria-label={`Versiones anteriores de ${route.code}`}
+              title="Versiones anteriores"
+              onClick={() => setVersionsOpen(true)}
+            >
+              <History aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -142,6 +156,12 @@ export default function RouteDetail({
         route={deleteDialogOpen ? route : null}
         onClose={() => setDeleteDialogOpen(false)}
         onDeleted={() => onDeleted(route)}
+      />
+      <RouteVersionsDialog
+        code={route.code}
+        open={versionsOpen}
+        onClose={() => setVersionsOpen(false)}
+        onRestored={() => onRestored(route.code)}
       />
     </div>
   );

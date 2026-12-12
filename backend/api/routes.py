@@ -12,6 +12,7 @@ from ..route_input import OPTIONAL_ROUTE_FIELDS, ROUTE_INPUT_FIELDS, manual_inpu
 from ..route_persistence import delete_route_contents, persist_manual_route
 from ..route_preview import STALE_PREVIEW_MESSAGE, build_preview
 from ..route_summaries import route_summary, summary_json
+from ..route_versions import list_versions, restore_version, save_version
 from ..solvers import ENFOQUES
 from ..validation import body, validate_calculation_id
 
@@ -178,6 +179,21 @@ def update_route(code):
             prepared,
             "La vista previa quedó obsoleta; genera una nueva vista previa.",
         )
+        save_version(connection, route_id, "Editada en el asistente")
         persist_manual_route(connection, data, preview, route_id=route_id)
+    with db() as connection:
+        return jsonify(route=route_detail(connection, code))
+
+
+@blueprint.get("/api/routes/<code>/versions")
+def route_versions(code):
+    with db() as connection:
+        return jsonify(versions=list_versions(connection, find_route_id(connection, code)))
+
+
+@blueprint.post("/api/routes/<code>/versions/<int:version_id>/restore")
+def restore_route_version(code, version_id):
+    with transaction() as connection:
+        restore_version(connection, find_route_id(connection, code), version_id)
     with db() as connection:
         return jsonify(route=route_detail(connection, code))

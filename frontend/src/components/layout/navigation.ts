@@ -1,4 +1,13 @@
-import { CircleHelp, Download, FileInput, Home, MapPin, School, Route as RouteIcon } from 'lucide-react';
+import {
+  CircleHelp,
+  DatabaseBackup,
+  Download,
+  FileInput,
+  Home,
+  MapPin,
+  School,
+  Route as RouteIcon,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavigationLink {
@@ -21,6 +30,7 @@ export const navGroups: { title: string; links: NavigationLink[] }[] = [
     links: [
       { label: 'Exportar', to: '/exportar', icon: Download },
       { label: 'Importaciones', to: '/importaciones', icon: FileInput },
+      { label: 'Respaldos', to: '/respaldos', icon: DatabaseBackup },
     ],
   },
 ];

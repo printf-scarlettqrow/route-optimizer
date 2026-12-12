@@ -123,6 +123,10 @@ export interface ApiRoute {
   optimalGeometry: RouteGeometry | null;
   /** Two-school strategy behind the optimized order (CF, F, Seq1, Seq2); only on route detail. */
   approach?: string | null;
+  /** Estimated minute of the day at each stop of each order; only on route detail. */
+  arrivals?: { original: number[] | null; optimized: number[] | null };
+  /** Entry minute (Monday to Thursday) per school id; only on route detail. */
+  schoolEntryMinutes?: Record<string, number | null>;
   waypoints: ApiRouteWaypoint[];
   waypointCount: number;
   nonSchoolStopCount: number;

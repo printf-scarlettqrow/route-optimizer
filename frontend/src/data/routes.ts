@@ -200,6 +200,32 @@ export async function getRouteApproaches(code: string): Promise<SavedRouteApproa
   }));
 }
 
+export type RouteVersion = {
+  id: number;
+  createdAt: string;
+  reason: string;
+  stops: number;
+  enteredKm: number | null;
+};
+
+/** Earlier versions of a route, newest first. */
+export async function listRouteVersions(code: string): Promise<RouteVersion[]> {
+  const { versions } = await send<{
+    versions: { id: number; created_at: string; reason: string; stops: number; entered_km: number | null }[];
+  }>(`/api/routes/${encodeURIComponent(code)}/versions`, 'GET');
+  return versions.map((item) => ({
+    id: item.id,
+    createdAt: item.created_at,
+    reason: item.reason,
+    stops: item.stops,
+    enteredKm: item.entered_km,
+  }));
+}
+
+export async function restoreRouteVersion(code: string, versionId: number): Promise<void> {
+  await send(`/api/routes/${encodeURIComponent(code)}/versions/${versionId}/restore`, 'POST');
+}
+
 function visitsByParadaId(draft: CreateRouteDraft) {
   const visits = new Map<number, RouteVisit>();
   for (const stop of draft.stops) {

@@ -1,6 +1,6 @@
 # Licencias de terceros
 
-UOH Rutas usa software, datos y servicios de terceros. Este archivo resume cada componente y su licencia. Los textos completos están en la carpeta [`licencias/`](licencias/), que también se incluye dentro de los instaladores.
+UOH Rutas es propiedad de la Universidad de O'Higgins, con todos los derechos reservados (ver [`LICENSE`](LICENSE)). La app usa software, datos y servicios de terceros, que mantienen sus propias licencias. Este archivo resume cada componente y su licencia. Los textos completos están en la carpeta [`licencias/`](licencias/), que también se incluye dentro de los instaladores.
 
 ## Aplicación de escritorio
 
