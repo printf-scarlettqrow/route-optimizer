@@ -45,6 +45,14 @@
       {
         "from": "backend/data/rutas.xlsx",
         "to": "data/rutas.xlsx"
+      },
+      {
+        "from": "licencias",
+        "to": "licencias"
+      },
+      {
+        "from": "THIRD_PARTY_LICENSES.md",
+        "to": "licencias/THIRD_PARTY_LICENSES.md"
       }
     ],
     "mac": {

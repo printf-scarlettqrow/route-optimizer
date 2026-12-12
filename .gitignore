@@ -46,3 +46,4 @@ skills-lock.json
 *.ipynb
 *.docx
 *.pages
+/CHANGELOG.md
