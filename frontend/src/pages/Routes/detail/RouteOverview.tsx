@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useMemo, useState } from 'react';
-import { ExternalLink, Footprints } from 'lucide-react';
+import { Book, ExternalLink, Footprints } from 'lucide-react';
 import type { ApiRoute, ApiRouteWaypoint } from '../../../types/routes';
 import MapLegend from '../components/MapLegend';
 import type { MapFocus } from '../components/RouteMap';
@@ -185,37 +185,54 @@ function ItineraryItem({ route, waypoint, index, model, twoSchools }: ItineraryI
           0,
         )
       : null;
-  // With two schools, coloured dots say which school each stop serves; names would repeat on every row.
-  const served = twoSchools
-    ? waypoint.assignedSchoolIds.map((schoolId) => model.schoolIds.indexOf(schoolId)).sort((a, b) => a - b)
-    : [];
+  const served = waypoint.assignedSchoolIds
+    .map((schoolId) => model.schoolIds.indexOf(schoolId))
+    .filter((position) => position >= 0);
+  // Same colours as the map pins: the school a stop serves, or purple when it serves both.
+  const tone = waypoint.isSchool
+    ? String(schoolIndex + 1)
+    : served.length > 1
+      ? 'shared'
+      : served.length === 1
+        ? String(served[0] + 1)
+        : undefined;
+  const servedLabel = !twoSchools
+    ? null
+    : served.length > 1
+      ? 'Ambos colegios'
+      : served.length === 1
+        ? (model.schoolNames[model.schoolIds[served[0]]] ?? 'Colegio')
+        : null;
+  const droppedOff = waypoint.isSchool ? route.schoolStudentCounts?.[String(waypoint.schoolId)] : null;
 
   return (
     <li className={waypoint.isSchool ? styles.timelineSchool : undefined}>
-      <span
-        className={styles.marker}
-        data-school={schoolIndex >= 0 ? schoolIndex + 1 : undefined}
-        aria-hidden="true"
-      >
-        {waypoint.isSchool ? '' : index + 1}
+      <span className={styles.marker} data-tone={tone} aria-hidden="true">
+        {waypoint.isSchool ? <Book /> : index + 1}
       </span>
       <span className={styles.stepBody}>
         <strong>{waypointName(waypoint, index)}</strong>
-        {(served.length > 0 || studentsHere !== null) && !waypoint.isSchool && (
-          <small>
-            {served.length > 0 && (
-              <span
-                className={styles.servedDots}
-                title={served.map((i) => model.schoolNames[model.schoolIds[i]] ?? 'Colegio').join(' y ')}
-              >
-                {served.map((i) => (
-                  <i key={i} className={i === 1 ? styles.schoolTwoDot : styles.schoolOneDot} />
-                ))}
-              </span>
+        {waypoint.isSchool
+          ? droppedOff != null && (
+              <small>
+                Bajan {droppedOff} {droppedOff === 1 ? 'estudiante' : 'estudiantes'}
+              </small>
+            )
+          : (servedLabel || studentsHere !== null) && (
+              <small>
+                {servedLabel && (
+                  <span className={styles.servedLabel}>
+                    <i data-tone={tone} aria-hidden="true" />
+                    {servedLabel}
+                  </span>
+                )}
+                {studentsHere !== null && (
+                  <span>
+                    {studentsHere} {studentsHere === 1 ? 'estudiante' : 'estudiantes'}
+                  </span>
+                )}
+              </small>
             )}
-            {studentsHere !== null && `${studentsHere} ${studentsHere === 1 ? 'estudiante' : 'estudiantes'}`}
-          </small>
-        )}
       </span>
     </li>
   );

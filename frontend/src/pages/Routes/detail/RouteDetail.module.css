@@ -387,16 +387,17 @@
 .timeline li {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 7px 0;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 0;
 }
 .timeline li::before {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 13px;
+  left: 17px;
   width: 2px;
   background: var(--uoh-100);
   content: '';
@@ -407,45 +408,58 @@
 .timeline li:last-child::before {
   bottom: 50%;
 }
+/* Same shapes and colours as the map pins: circles for stops, rounded squares for schools. */
 .marker {
   position: relative;
   z-index: 1;
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
   place-items: center;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   color: #ffffff;
-  background: var(--action);
-  box-shadow: 0 0 0 3px var(--surface);
-  font-size: 12px;
+  background: var(--muted-foreground);
+  box-shadow: 0 1px 3px rgb(26 31 36 / 18%);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 650;
 }
-.marker[data-school] {
-  width: 22px;
-  height: 22px;
-  margin-inline: 3px;
-  border-radius: 6px;
+.marker svg {
+  width: 16px;
+  height: 16px;
 }
-.marker[data-school='1'] {
-  background: var(--route-stop-school-1, #1d4ed8);
+.timelineSchool .marker {
+  width: 34px;
+  height: 34px;
+  margin-inline: 1px;
+  border-radius: 9px;
 }
-.marker[data-school='2'] {
-  background: var(--route-stop-school-2, #b91c1c);
+.marker[data-tone='1'],
+.servedLabel i[data-tone='1'] {
+  background: var(--route-stop-school-1);
+}
+.marker[data-tone='2'],
+.servedLabel i[data-tone='2'] {
+  background: var(--route-stop-school-2);
+}
+.marker[data-tone='shared'],
+.servedLabel i[data-tone='shared'] {
+  background: var(--route-stop-shared);
 }
 .stepBody {
   display: grid;
   min-width: 0;
-  gap: 2px;
+  gap: 3px;
 }
 .stepBody strong {
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -454,15 +468,24 @@
 }
 .stepBody small {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  color: var(--ink-3);
-  font-size: 12px;
+  gap: 2px 14px;
+  color: var(--ink-2);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.servedDots {
+.servedLabel {
   display: inline-flex;
-  gap: 3px;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.servedLabel i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
 }
 .schoolOneDot,
 .schoolTwoDot {
