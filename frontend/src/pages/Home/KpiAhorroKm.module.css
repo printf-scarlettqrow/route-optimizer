@@ -1,0 +1,249 @@
+/* The one brand field on Inicio: UOH blue, white figures, the original series in a pale blue. */
+.card {
+  --on-card-muted: #dcebf8;
+  --on-card-original: #8fc0ea;
+  min-width: 0;
+  padding: 24px;
+  color: #ffffff;
+  background: var(--action);
+  border-radius: 16px;
+  animation: enter 250ms ease-out both;
+}
+
+.card .label {
+  margin: 0;
+  color: var(--on-card-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.mainRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.primaryBlock {
+  min-width: 0;
+}
+.card .primaryValue {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: #ffffff;
+  font-size: 48px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.unit {
+  color: var(--on-card-muted);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.card .delta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.delta svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  stroke-width: 2.25;
+}
+.positive {
+  color: #ffffff;
+}
+.neutral {
+  color: var(--on-card-muted);
+}
+.card .emptyMessage {
+  margin: 13px 0 0;
+  color: var(--on-card-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sparklineWrap {
+  display: grid;
+  width: 224px;
+  flex: 0 0 224px;
+  gap: 4px;
+}
+.sparkline {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.sparklinePath {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 600ms ease-out forwards;
+}
+.originalPath {
+  stroke: var(--on-card-original);
+}
+.optimizedPath {
+  stroke: #ffffff;
+}
+.sparklineLegend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--on-card-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.sparklineLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seriesKey {
+  width: 12px;
+  height: 2px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+.originalKey {
+  background: var(--on-card-original);
+}
+.optimizedKey {
+  background: #ffffff;
+}
+.divider {
+  height: 1px;
+  margin: 24px 0;
+  background: rgb(255 255 255 / 24%);
+}
+.subMetrics {
+  display: flex;
+  gap: 40px;
+}
+.subMetrics > div {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.subLabel {
+  color: var(--on-card-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.subMetrics strong {
+  color: #ffffff;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skeletonRow {
+  min-height: 76px;
+}
+.skeletonValue,
+.skeletonSparkline,
+.skeletonMetric {
+  display: block;
+  background: rgb(255 255 255 / 22%);
+  border-radius: 6px;
+}
+.skeletonValue {
+  width: min(58%, 300px);
+  height: 55px;
+}
+.skeletonSparkline {
+  width: 224px;
+  height: 108px;
+}
+.skeletonMetric {
+  width: 112px;
+  height: 26px;
+  margin-top: 4px;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: 21px;
+  }
+  .mainRow {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .sparklineWrap {
+    width: 100%;
+    flex-basis: auto;
+  }
+  .skeletonSparkline {
+    width: 100%;
+  }
+  .subMetrics {
+    gap: clamp(16px, 6vw, 40px);
+  }
+}
+
+@media (max-width: 380px) {
+  .card {
+    padding: 18px;
+  }
+  .primaryValue {
+    font-size: 42px;
+  }
+  .subMetrics strong {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .sparklinePath {
+    animation: none;
+  }
+  .sparklinePath {
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,35 @@
+.notice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--negative-tint);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notice > svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--negative);
+}
+
+.copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.copy strong {
+  font-weight: 600;
+}
+
+.copy small {
+  color: var(--ink-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

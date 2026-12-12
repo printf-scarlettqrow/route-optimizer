@@ -1,0 +1,121 @@
+.shell {
+  min-height: 100vh;
+}
+/* Two floating panels on the app ground: the sidebar and the work sheet, same radius and gap. */
+.shell :global(.main-area) {
+  min-height: 100vh;
+  margin-left: calc(var(--sidebar-width) + var(--app-gap) * 2);
+  padding: var(--app-gap) var(--app-gap) var(--app-gap) 0;
+  background: var(--app-ground);
+  transition: margin-left 0.2s ease;
+}
+.shellCollapsed :global(.main-area) {
+  margin-left: calc(var(--sidebar-collapsed-width) + var(--app-gap) * 2);
+}
+.shell :global(.page-content) {
+  min-height: calc(100vh - var(--app-gap) * 2);
+  padding: 36px 40px 56px;
+  background: var(--surface);
+  border-radius: var(--radius-sheet);
+}
+.shell :global(.page-heading) {
+  display: flex;
+  width: min(100%, 1200px);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto 12px;
+}
+.shell :global(.page-heading > div:first-child) {
+  position: relative;
+}
+.shell :global(.breadcrumb) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--gray-600);
+  font-size: 12px;
+}
+.shell :global(.breadcrumb button) {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  place-items: center;
+  color: var(--gray-600);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+}
+.shell :global(.breadcrumb button:hover) {
+  color: var(--brand-ink);
+  background: transparent;
+}
+.shell :global(.breadcrumb button:focus-visible) {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 3px;
+}
+.shell :global(.breadcrumb span:nth-child(2)) {
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.shell :global(.breadcrumb-separator) {
+  color: var(--gray-500);
+  font-weight: 400;
+}
+.shell :global(.page-heading h1) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.shell :global(.page-title-row) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+/* Workspace pages (list + map) fill the sheet instead of scrolling it. */
+@media (min-width: 1001px) {
+  .shell :global(.page-content:has([data-fill-sheet])) {
+    display: flex;
+    height: max(calc(100vh - var(--app-gap) * 2), 680px);
+    flex-direction: column;
+    padding: 22px 24px 24px;
+  }
+  .shell :global(.page-content:has([data-fill-sheet]) .page-heading) {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .shell :global(.page-content) {
+    padding: 25px 22px;
+  }
+}
+@media (max-width: 800px) {
+  .shell :global(.main-area),
+  .shellCollapsed :global(.main-area) {
+    margin-left: calc(var(--sidebar-collapsed-width) + var(--app-gap) * 2);
+  }
+  .shell :global(.page-content) {
+    padding: 23px 18px;
+  }
+  .shell :global(.page-heading) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .shell :global(.page-content) {
+    padding: 20px 16px;
+  }
+  .shell :global(.page-heading h1) {
+    font-size: 22px;
+  }
+}

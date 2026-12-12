@@ -1,0 +1,6 @@
+line-length = 100
+target-version = "py312"
+extend-exclude = ["packaging/build", "packaging/dist"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "SIM", "UP"]

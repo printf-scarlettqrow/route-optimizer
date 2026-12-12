@@ -1,0 +1,444 @@
+.draftNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 32px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.draftCopy strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.draftCopy p {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.draftActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.secondaryButton[data-slot='button'] {
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface);
+  padding-inline: 14px;
+}
+
+.secondaryButton[data-slot='button']:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.tertiaryButton[data-slot='button'] {
+  border-radius: var(--radius-control);
+  color: var(--action-ink);
+  padding-inline: 12px;
+}
+
+.status {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.listError {
+  margin: 0 0 24px;
+}
+
+.catalog {
+  display: grid;
+  gap: 18px;
+}
+
+/* Toolbar: commune tabs on the left; search and «Crear ruta» on the right. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.toolbarEnd {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.tabs button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.tabs button span {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(26 31 36 / 10%);
+  font-weight: 600;
+}
+.tabs button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+}
+
+.searchField {
+  position: relative;
+  width: 240px;
+}
+.searchField > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.searchField input {
+  height: 36px;
+  padding-left: 36px;
+}
+
+.exportError {
+  margin: 0;
+  color: var(--negative);
+  font-size: 14px;
+}
+
+/* Route cards: the code is the name people use, so it leads; school, stops and students sit under it. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 12px;
+  isolation: isolate;
+}
+.card {
+  --band: transparent;
+  --band-left: 0;
+  --band-right: 0;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/*
+ * Every other row sits on a light-blue band drawn behind the cards: each card paints its slice
+ * (reaching half the gap on every side), so neighbours join into one strip with rounded ends.
+ */
+.card::before {
+  position: absolute;
+  z-index: -1;
+  /* 1px past half the 12px column gap so neighbouring slices overlap instead of leaving a seam. */
+  inset: -8px -7px;
+  border-radius: var(--band-left) var(--band-right) var(--band-right) var(--band-left);
+  background: var(--band);
+  content: '';
+  pointer-events: none;
+}
+.grid > .card:is(:nth-child(8n + 5), :nth-child(8n + 6), :nth-child(8n + 7), :nth-child(8n + 8)) {
+  --band: var(--action-tint);
+}
+.grid > .card:nth-child(4n + 1) {
+  --band-left: 20px;
+}
+.grid > .card:is(:nth-child(4n), :last-child) {
+  --band-right: 20px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--uoh-200);
+    box-shadow: 0 4px 14px rgb(0 84 143 / 8%);
+  }
+}
+.card:active {
+  transform: scale(0.98);
+}
+.card:has(.cardOpen:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.card h3 {
+  margin: 0 0 2px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+/* Stretched over the card so any click opens the route. */
+.cardOpen {
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.cardOpen::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+.cardOpen:focus-visible {
+  outline: none;
+}
+.cardSchool,
+.cardMeta span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+.cardSchool svg,
+.cardMeta svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--action);
+}
+.cardSchool {
+  align-items: flex-start;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.cardSchool > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.more {
+  color: var(--ink-3);
+}
+/* Icons do the separating; no dots between the two figures. */
+.cardMeta {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cardMeta svg {
+  color: var(--ink-3);
+}
+/* Sits above the stretched open button; shown on hover or keyboard focus only. */
+.exportButton {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
+}
+.card:hover .exportButton,
+.exportButton:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .exportButton {
+    opacity: 1;
+  }
+}
+.exportButton svg {
+  width: 16px;
+  height: 16px;
+}
+.exportButton:hover:not(:disabled) {
+  color: var(--positive);
+  background: var(--surface);
+}
+.exportButton:disabled {
+  cursor: progress;
+  opacity: 0.4;
+}
+
+/* Pagination */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+.pager button {
+  display: grid;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.pager button:not([aria-current]):hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.pager button[aria-current='page'] {
+  color: #ffffff;
+  background: var(--action);
+  font-weight: 600;
+}
+.pager .pagerArrow {
+  border: 1px solid var(--line-strong);
+}
+.pager .pagerArrow svg {
+  width: 16px;
+  height: 16px;
+}
+.pager button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.pager span {
+  padding: 0 4px;
+  color: var(--ink-3);
+}
+
+.empty {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+
+.empty h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.empty p {
+  margin: 4px 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Narrower grids: clear the 4-column bands (same specificity, later wins), then band by the new row length. */
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid > .card:nth-child(n) {
+    --band: transparent;
+    --band-left: 0;
+    --band-right: 0;
+  }
+  .grid > .card:is(:nth-child(6n + 4), :nth-child(6n + 5), :nth-child(6n + 6)) {
+    --band: var(--action-tint);
+  }
+  .grid > .card:nth-child(3n + 1) {
+    --band-left: 20px;
+  }
+  .grid > .card:is(:nth-child(3n), :last-child) {
+    --band-right: 20px;
+  }
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid > .card:nth-child(n) {
+    --band: transparent;
+    --band-left: 0;
+    --band-right: 0;
+  }
+  .grid > .card:is(:nth-child(4n + 3), :nth-child(4n + 4)) {
+    --band: var(--action-tint);
+  }
+  .grid > .card:nth-child(2n + 1) {
+    --band-left: 20px;
+  }
+  .grid > .card:is(:nth-child(2n), :last-child) {
+    --band-right: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .draftNotice {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .searchField {
+    flex: 1;
+    width: auto;
+  }
+}

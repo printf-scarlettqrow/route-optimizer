@@ -1,0 +1,129 @@
+.button[data-help-tour] {
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+.button[data-help-tour]:hover:not(:disabled) {
+  color: var(--action);
+  background: var(--action-tint);
+}
+:global(.driver-popover.contextHelpPopover) {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 16px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    var(--shadow-overlay),
+    0 0 0 1px rgb(26 31 36 / 6%);
+  font-family: inherit;
+}
+/* One segment per tour step, filled up to the current one. */
+:global(.contextHelpProgress) {
+  display: flex;
+  gap: 4px;
+  margin: 0 28px 14px 0;
+}
+:global(.contextHelpProgress span) {
+  height: 4px;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--line);
+  transition: background-color 200ms ease;
+}
+:global(.contextHelpProgress span[data-done]) {
+  background: var(--action);
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-title) {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  font-family: inherit;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-description) {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+  font-family: inherit;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-description b) {
+  color: var(--ink);
+  font-weight: 600;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-footer) {
+  align-items: center;
+  margin-top: 18px;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-progress-text) {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-navigation-btns) {
+  gap: 6px;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-footer button) {
+  height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-footer button:active) {
+  transform: scale(0.97);
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-prev-btn) {
+  color: var(--ink-2);
+  background: none;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-prev-btn:hover) {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+/* driver.js disables «Anterior» on the first step; hide it instead of greying it out. */
+:global(.driver-popover.contextHelpPopover .driver-popover-prev-btn.driver-popover-btn-disabled) {
+  display: none !important; /* driver.js sets display inline */
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-next-btn) {
+  color: #fff;
+  background: var(--action);
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-next-btn:hover) {
+  background: var(--action-hover);
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-close-btn) {
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  font-size: 18px;
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-close-btn:hover) {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+:global(.driver-popover.contextHelpPopover .driver-popover-arrow) {
+  border-width: 7px;
+}
+:global(.driver-popover.contextHelpPopover button:focus-visible) {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}

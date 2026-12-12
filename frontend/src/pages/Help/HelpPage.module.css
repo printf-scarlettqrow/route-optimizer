@@ -1,0 +1,70 @@
+.page {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+.answers {
+  max-width: 760px;
+}
+.answers h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.answers details {
+  border-bottom: 1px solid var(--line);
+}
+.answers details:first-of-type {
+  border-top: 1px solid var(--line-strong);
+}
+.answers summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.answers summary::-webkit-details-marker {
+  display: none;
+}
+.answers summary::after {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: translateY(-2px) rotate(45deg);
+  content: '';
+}
+.answers details[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.answers summary:hover {
+  color: var(--action-ink);
+}
+.answers summary:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+.answers details p {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.answers details a {
+  color: var(--action-ink);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+.answers + .answers {
+  margin-top: 40px;
+}

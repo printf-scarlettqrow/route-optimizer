@@ -1,0 +1,72 @@
+{
+  "name": "uoh-rutas-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación local para planificar recorridos escolares",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "python -m PyInstaller --clean --noconfirm --distpath packaging/dist --workpath packaging/build packaging/backend.spec",
+    "build:backend:mac": "export DYLD_LIBRARY_PATH=\"$(brew --prefix expat)/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}\" UOH_EXPAT_LIBRARY=\"$(brew --prefix expat)/lib/libexpat.1.dylib\" && python -m PyInstaller --clean --noconfirm --distpath packaging/dist --workpath packaging/build packaging/backend.spec",
+    "dist:mac": "npm run build:frontend && npm run build:backend:mac && electron-builder --mac dmg --publish never",
+    "dist:win": "npm run build:frontend && npm run build:backend && electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "cl.uoh.rutas",
+    "productName": "UOH Rutas",
+    "directories": {
+      "output": "desktop-release"
+    },
+    "files": [
+      "electron/main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "packaging/dist/uoh-rutas-backend",
+        "to": "backend"
+      },
+      {
+        "from": "frontend/dist",
+        "to": "frontend"
+      },
+      {
+        "from": "backend/data/rutas.db",
+        "to": "data/rutas.db"
+      },
+      {
+        "from": "backend/data/informacion.json",
+        "to": "data/informacion.json"
+      },
+      {
+        "from": "backend/data/rutas.xlsx",
+        "to": "data/rutas.xlsx"
+      }
+    ],
+    "mac": {
+      "icon": "packaging/uoh.icns",
+      "category": "public.app-category.education",
+      "target": ["dmg"]
+    },
+    "dmg": {
+      "icon": "packaging/uoh.icns"
+    },
+    "win": {
+      "icon": "frontend/public/uoh.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

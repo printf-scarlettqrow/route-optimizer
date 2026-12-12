@@ -1,0 +1,223 @@
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
+/* Figtree: a soft, slightly rounded sans chosen by the user. Weights 400/500/600 only. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-heading: 'Figtree', system-ui, sans-serif;
+  --font-mono: 'Figtree', system-ui, sans-serif;
+  /* UOH palette: azul #0075c9 (500) and gris #555759 (gray-600) from the official logo. */
+  --uoh-50: #eef5fb;
+  --uoh-100: #dceaf6;
+  --uoh-200: #b9d5ee;
+  --uoh-300: #8dbbe3;
+  --uoh-400: #4f98d6;
+  --uoh-500: #0075c9;
+  --uoh-600: #0065ae;
+  --uoh-700: #00548f;
+  --uoh-800: #004375;
+  --uoh-900: #00345b;
+  --uoh-950: #002642;
+  --gray-50: #f6f7f8;
+  --gray-100: #eef0f2;
+  --gray-200: #e1e4e8;
+  --gray-300: #cdd2d7;
+  --gray-400: #a9aeb3;
+  --gray-500: #7d8185;
+  --gray-600: #555759;
+  --gray-700: #46484a;
+  --gray-800: #36383a;
+  --gray-900: #26282a;
+  /* Semantic roles (DESIGN.md). Pages use these, not the raw scales above. */
+  --ink: #1a1f24;
+  --ink-2: #555759;
+  --ink-3: #6b7077;
+  --line: #e6e8eb;
+  --line-strong: #d3d7dc;
+  --surface: #ffffff;
+  --surface-2: #f7f8f9;
+  --app-ground: #eceef1;
+  --app-gap: 12px;
+  --action: var(--uoh-500);
+  --action-hover: var(--uoh-600);
+  --action-tint: #eaf3fb;
+  --action-ink: var(--uoh-700);
+  --series-original: #a9aeb3;
+  --series-optimized: var(--uoh-500);
+  --positive: #1c7c54;
+  --positive-tint: #e8f5ee;
+  --negative: #b42318;
+  --negative-tint: #fdecea;
+  --warning: #9a5b00;
+  --warning-tint: #fdf3e2;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-sheet: 18px;
+  /* Legacy aliases kept so every module resolves to the semantic roles. */
+  --brand-ink: var(--ink);
+  --brand-heading: var(--ink);
+  --brand-hover: var(--action-hover);
+  --brand-accent: var(--action);
+  --brand-muted: var(--ink-2);
+  --brand-soft: var(--surface-2);
+  --brand-panel: var(--surface-2);
+  --brand-border: var(--line);
+  --brand-ring: var(--action);
+  --sidebar-width: 216px;
+  --sidebar-collapsed-width: 60px;
+  color: var(--ink);
+  background: var(--app-ground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+@media (max-width: 800px) {
+  :root {
+    --app-gap: 8px;
+    --sidebar-collapsed-width: 56px;
+    --radius-sheet: 16px;
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--app-ground);
+  accent-color: var(--uoh-500);
+  caret-color: var(--uoh-500);
+}
+::selection {
+  color: #ffffff;
+  background: var(--uoh-500);
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--uoh-500);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@layer base {
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Figtree', system-ui, sans-serif;
+  }
+  :root {
+    --background: oklch(1 0 0);
+    --foreground: var(--brand-ink);
+    --card: oklch(1 0 0);
+    --card-foreground: var(--brand-ink);
+    --popover: oklch(1 0 0);
+    --popover-foreground: var(--ink);
+    --primary: var(--action);
+    --primary-foreground: #ffffff;
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--ink);
+    --muted: var(--surface-2);
+    --muted-foreground: var(--ink-3);
+    --accent: var(--surface-2);
+    --accent-foreground: var(--ink);
+    --destructive: var(--negative);
+    --border: var(--line);
+    --input: var(--line-strong);
+    --ring: var(--brand-ring);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.375rem;
+    --radius-card: 0.5rem;
+    --radius-pill: 999px;
+    --shadow-card: none;
+    --shadow-overlay: 0 14px 36px rgb(0 0 0 / 16%);
+    --route-stop-school-1: #1d4ed8;
+    --route-stop-school-2: #b91c1c;
+    --route-stop-shared: #6b21a8;
+    --route-school: #92400e;
+    --route-line: var(--brand-ink);
+    --route-line-casing: #ffffff;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: var(--brand-ink);
+    --sidebar-primary: var(--uoh-500);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: var(--brand-soft);
+    --sidebar-accent-foreground: var(--brand-ink);
+    --sidebar-border: var(--brand-border);
+    --sidebar-ring: var(--brand-ring);
+  }
+  .dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  html {
+    @apply font-sans;
+  }
+}

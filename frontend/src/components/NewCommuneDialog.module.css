@@ -1,0 +1,15 @@
+.dialog[data-slot='dialog-content'] {
+  width: min(26rem, 100vw - 2rem);
+  max-width: 26rem;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.error {
+  margin: 0;
+  color: var(--negative);
+  font-size: 13px;
+}

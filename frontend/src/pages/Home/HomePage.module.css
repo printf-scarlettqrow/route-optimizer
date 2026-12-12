@@ -1,0 +1,723 @@
+.home {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  --ink: var(--brand-ink);
+  --muted-ink: var(--brand-muted);
+  --line: var(--brand-border);
+  --surface: #ffffff;
+  --green: var(--positive);
+  --red: var(--negative);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.home * {
+  box-sizing: border-box;
+}
+.home h1,
+.home h2,
+.home h3,
+.home p {
+  margin-top: 0;
+}
+.home h1,
+.home h2,
+.home h3 {
+  color: var(--ink);
+}
+.home :global(button),
+.home select {
+  font: inherit;
+}
+
+.section {
+  margin-top: 33px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 15px;
+}
+.titleWithHelp {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.sectionHeading .titleWithHelp h2 {
+  margin: 0;
+}
+.sectionHeading h2,
+.filterSection h2 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.sectionHeading p,
+.filterSection p {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.savingsShare {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 12px;
+  color: var(--positive);
+  background: var(--positive-tint);
+  border: 1px solid var(--positive-tint);
+  border-radius: 10px;
+}
+.savingsShare span {
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.25;
+}
+.savingsShare strong {
+  color: var(--positive);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  line-height: 1;
+  white-space: nowrap;
+}
+.localKpiLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.globalKpiLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.smallKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.smallKpiGrid .metricSmall {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  align-items: start;
+  justify-content: stretch;
+  padding: 18px 20px;
+  background: var(--surface);
+  border-color: var(--line);
+}
+.smallKpiGrid .metricSmall p {
+  margin: 6px 0 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.metricSkeleton::before,
+.metricSkeleton::after {
+  display: block;
+  content: '';
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+.metricSkeleton::before {
+  width: 60%;
+  height: 12px;
+  margin-bottom: 15px;
+}
+.metricSkeleton::after {
+  width: 48%;
+  height: 27px;
+}
+.metric {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 129px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 19px 21px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.metric p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* The figure leads; its name and note sit underneath. */
+.metric strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--action);
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+.metricNote {
+  max-width: 100%;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.filterSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  padding: 20px 22px;
+  background: var(--brand-soft);
+  border-radius: 12px;
+}
+.selectLabel {
+  display: grid;
+  min-width: min(100%, 260px);
+  gap: 7px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 620;
+}
+.selectLabel select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 42px 0 13px;
+  color: var(--ink);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%234c5a5e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  border: 1px solid var(--brand-border);
+  border-radius: 12px;
+  appearance: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+.selectLabel select:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}
+.state {
+  display: grid;
+  min-height: 150px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 22px;
+  color: var(--muted-ink);
+  background: var(--surface);
+  border: 1px dashed var(--brand-border);
+  text-align: center;
+}
+.state p {
+  margin: 0;
+  font-size: 14px;
+}
+.state h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.chartCard {
+  min-width: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.chartGrid:not(.overviewChartGrid) .chartCard {
+  display: flex;
+  flex-direction: column;
+}
+.overviewChartGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.overviewChartGrid .chartCard:last-child {
+  grid-column: auto;
+}
+.chartCard:nth-child(3) {
+  grid-column: 1 / -1;
+}
+.chartTitle h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.chartTitle p {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.chartEmpty {
+  display: grid;
+  min-height: 170px;
+  place-content: center;
+  margin: 14px 0 0;
+  padding: 16px;
+  color: var(--muted-ink);
+  font-size: 13px;
+  text-align: center;
+}
+.communeRoutesChart {
+  display: grid;
+  min-width: 0;
+  margin-top: 14px;
+}
+.studentLevelChart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 260px;
+  margin-top: 14px;
+}
+.studentLevelDonut {
+  position: relative;
+  min-width: 0;
+}
+.studentLevelCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+}
+.studentLevelCenter strong {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.studentLevelCenter span {
+  color: var(--muted-ink);
+  font-size: 12px;
+}
+.studentLevelList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studentLevelItem {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.studentLevelSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.studentLevelValue {
+  display: grid;
+  justify-items: end;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.studentLevelValue strong {
+  font-weight: 650;
+}
+.studentLevelValue small {
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+.studentLevelDataNote {
+  margin: 10px 0 0;
+  color: var(--muted-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.communeChartStage {
+  display: grid;
+  grid-template-rows: 70px 190px;
+  min-width: 0;
+  transition: background-color 150ms ease-out;
+}
+.communeChartStage + .communeChartStage {
+  border-left: 1px solid var(--line);
+}
+.communeChartStage:hover {
+  background: var(--brand-soft);
+}
+.communeChartStageHead {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 8px 7px;
+}
+.communeChartStageHead span {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  color: var(--muted-ink);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+.communeChartStageHead strong {
+  width: 100%;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+}
+.communeChartPlot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 8px;
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-repeat: repeat-y;
+  background-size: 100% 25%;
+  border-bottom: 1px solid var(--line);
+}
+.communeChartBar {
+  position: relative;
+  display: block;
+  width: min(60%, 40px);
+  min-width: 16px;
+  max-width: 40px;
+  overflow: hidden;
+  background: var(--action);
+  border-radius: 5px 5px 0 0;
+}
+.communeChartBar::before,
+.communeChartBar::after,
+.distanceBar::before,
+.distanceBar::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transition: opacity 150ms ease-out;
+}
+.communeChartBar::before,
+.optimizedDistanceBar::before {
+  background: var(--action-hover);
+  opacity: 0;
+}
+.originalDistanceBar::before {
+  background: var(--line-strong);
+  opacity: 0;
+}
+.communeChartBar::after,
+.distanceBar::after {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 255, 255, 0.72) 5px 6px);
+}
+.communeChartStage:hover .communeChartBar::before {
+  opacity: 1;
+}
+.communeChartStage:hover .communeChartBar::after {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .communeChartStage:hover .distanceBar::before {
+    opacity: 1;
+  }
+  .communeChartStage:hover .distanceBar::after {
+    opacity: 0;
+  }
+}
+.communeChartStage:hover .communeChartStageHead strong {
+  color: var(--action);
+}
+.distanceChartTitle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.distanceChartTitle > div:first-child {
+  width: 100%;
+  min-width: 0;
+}
+.distanceChartDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.distanceLegend {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+.distanceLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.distanceSwatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+.distanceSwatchOriginal {
+  background: var(--series-original);
+}
+.distanceSwatchOptimized {
+  background: var(--series-optimized);
+}
+.distanceDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  padding: 4px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+}
+.distanceDeltaSaving {
+  color: var(--positive);
+  background: var(--positive-tint);
+}
+.distanceDeltaIncrease {
+  color: var(--red);
+  background: var(--negative-tint);
+}
+.distanceDeltaNeutral {
+  color: var(--muted-ink);
+  background: var(--surface-2);
+}
+.distancePair {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.distanceSeries {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+.distanceValue {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  color: var(--ink);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.distanceBar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(58%, 42px);
+  min-width: 17px;
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+  transform: translateX(-50%);
+}
+.originalDistanceBar {
+  background: var(--series-original);
+}
+.optimizedDistanceBar {
+  background: var(--series-optimized);
+}
+.barsVisible .communeChartBar {
+  animation: riseRouteBar 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: center bottom;
+}
+.barsVisible .distanceBar {
+  animation: riseDistanceBar 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: center bottom;
+}
+@keyframes riseRouteBar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes riseDistanceBar {
+  from {
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .distanceChartTitle {
+    flex-direction: column;
+  }
+  .distanceLegend {
+    align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .communeChartStage,
+  .communeChartBar::before,
+  .communeChartBar::after,
+  .distanceBar::before,
+  .distanceBar::after {
+    transition: none;
+  }
+  .barsVisible .communeChartBar,
+  .barsVisible .distanceBar {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .globalKpiLayout {
+    grid-template-columns: 1fr;
+  }
+  .localKpiLayout {
+    grid-template-columns: 1fr;
+  }
+  .chartGrid {
+    grid-template-columns: 1fr;
+  }
+  .chartCard:nth-child(3) {
+    grid-column: auto;
+  }
+}
+@media (max-width: 560px) {
+  .section {
+    margin-top: 27px;
+  }
+  .sectionHeading h2,
+  .filterSection h2 {
+    font-size: 18px;
+  }
+  .smallKpiGrid {
+    gap: 9px;
+  }
+  .metric {
+    min-height: 117px;
+    padding: 15px 13px;
+  }
+  .smallKpiGrid .metricSmall {
+    min-height: 117px;
+    padding: 12px 13px 10px;
+  }
+  .smallKpiGrid .metricSmall strong {
+    font-size: clamp(2rem, 8.5vw, 2.3rem);
+  }
+  .metric strong {
+    font-size: clamp(1.4rem, 7vw, 1.8rem);
+  }
+  .metric p {
+    max-width: calc(100% - 15px);
+    font-size: 12px;
+  }
+  .metricIcon {
+    top: 13px;
+    right: 12px;
+    width: 15px;
+    height: 15px;
+  }
+  .filterSection {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 17px;
+  }
+  .selectLabel {
+    min-width: 0;
+  }
+  .chartCard {
+    padding: 15px 10px 10px;
+  }
+  .communeRoutesChart {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 0;
+  }
+  .communeChartStage {
+    grid-template-rows: 52px 130px;
+  }
+  .communeChartStage {
+    border-left: 0;
+  }
+  .communeChartStage:nth-child(2n) {
+    border-left: 1px solid var(--line);
+  }
+  .communeChartStageHead {
+    padding: 8px 12px 6px;
+  }
+  .communeChartStageHead span {
+    min-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .communeChartStageHead strong {
+    font-size: 22px;
+  }
+  .communeChartPlot {
+    padding-inline: 12px;
+  }
+  .studentLevelChart {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .studentLevelDonut {
+    width: 100%;
+    max-width: 270px;
+    margin-inline: auto;
+  }
+  .studentLevelList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding-inline: 4px;
+  }
+  .studentLevelItem {
+    gap: 7px;
+    font-size: 12px;
+  }
+}

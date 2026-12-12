@@ -1,0 +1,207 @@
+.page {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+.panel {
+  display: grid;
+  gap: 32px;
+}
+.titleWithHelp {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.titleWithHelp h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.exportLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.exportScope,
+.sheetSection {
+  min-width: 0;
+}
+.exportScope {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sheetSection h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.filter {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.filter select {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  /* Chevron stroke is --ink-3; data URIs cannot read custom properties. */
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7077' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+.filter select:focus-visible {
+  border-color: var(--action);
+}
+.filter select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.downloadButton {
+  align-self: flex-start;
+}
+.formats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.formats legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.format {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.format:hover {
+  border-color: var(--uoh-300);
+}
+.format:has(input:checked) {
+  border-color: var(--action);
+  background: var(--action-tint);
+}
+.format:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.format input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--action);
+}
+.format span {
+  display: grid;
+  gap: 2px;
+}
+.format strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.format small {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sheetList {
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+  list-style: none;
+}
+.sheetList li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sheetList strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.sheetList p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.error,
+.success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.error {
+  color: var(--negative);
+  background: var(--negative-tint);
+}
+.success a {
+  color: inherit;
+  font-weight: 600;
+}
+.success {
+  color: var(--positive);
+  background: var(--positive-tint);
+}
+.error svg,
+.success svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+@media (max-width: 900px) {
+  .exportLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .exportScope {
+    max-width: 420px;
+  }
+}
+@media (max-width: 600px) {
+  .downloadButton {
+    align-self: stretch;
+  }
+  .sheetList li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+.muted {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}

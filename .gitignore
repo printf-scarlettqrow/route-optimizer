@@ -1,0 +1,48 @@
+# Entornos y dependencias
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Builds, instaladores y cachés
+/frontend/dist/
+*.tsbuildinfo
+/desktop-release/
+/packaging/build/
+/packaging/dist/
+.pytest_cache/
+.ruff_cache/
+*.log
+
+# Datos sensibles: bases reales, respaldos, copias y secretos
+/backups/
+/backend/data/respaldos/
+*.bundle
+*.sqlite
+*.sqlite3
+*.db
+!/backend/data/rutas.db
+.env
+.env.*
+
+# Archivos ocultos (editores, sistema, herramientas de agentes); solo se versiona GitHub Actions
+.*
+!.gitignore
+!/.github/
+!/.github/**
+skills-lock.json
+
+# Notas, documentos, imágenes sueltas y accesos directos locales
+/context.md
+/minicontext*.md
+/DESIGN.md
+/PRODUCT.md
+/*.png
+/*.jpg
+/*.jpeg
+/*.xlsx
+/*.command
+*.ipynb
+*.docx
+*.pages

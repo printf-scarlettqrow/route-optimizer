@@ -1,0 +1,149 @@
+/* Same card and hatched bars as the commune charts on Inicio. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 14px;
+}
+
+.result strong {
+  color: var(--action);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.result span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.rank {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.rank b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.empty {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.histogram {
+  display: grid;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.histogram li {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 18px 18px 150px auto;
+  justify-items: center;
+  text-align: center;
+}
+
+.marker {
+  align-self: end;
+  color: var(--action-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.plot {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  width: min(60%, 36px);
+  min-width: 12px;
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+  background: var(--series-original);
+}
+
+.bar::after {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 72%) 5px 6px);
+  content: '';
+}
+
+.range {
+  padding-top: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.histogram li[data-selected] .bar {
+  background: var(--action);
+}
+
+.histogram li[data-selected] .count,
+.histogram li[data-selected] .range {
+  color: var(--action-ink);
+  font-weight: 600;
+}
+
+.axis {
+  margin: 10px 0 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

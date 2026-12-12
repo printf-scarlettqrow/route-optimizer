@@ -1,0 +1,2084 @@
+/* Route create/edit wizard: method chooser, steps 1-3 and the step 4 preview. */
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.back {
+  margin-left: -8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.discardButton[data-slot='button'] {
+  height: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--negative);
+}
+
+.discardButton[data-slot='button']:hover:not(:disabled) {
+  background: var(--negative-tint);
+  color: var(--negative);
+}
+
+.titleRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleRow h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Method chooser */
+
+.method {
+  display: grid;
+  gap: 24px;
+  max-width: 880px;
+}
+
+.methodIntro p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.methodFlow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.methodFlow span {
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.methodOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.methodOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.methodOption:hover {
+  background: var(--surface-2);
+}
+
+.methodOption:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.methodOption > svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex: none;
+  color: var(--ink-3);
+  stroke-width: 1.5;
+}
+
+.methodOption > svg:last-child {
+  margin-left: auto;
+}
+
+.methodText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.methodText strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.methodText span {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Wizard header: route identity on the left, numbered steps on the right. */
+
+.wizardHeader {
+  display: flex;
+  max-width: 1200px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wizardIdentity {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wizardIdentity small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.wizardIdentity strong {
+  color: var(--ink);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.wizardComuna {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.wizardComuna svg {
+  width: 16px;
+  height: 16px;
+  color: var(--action);
+}
+
+.wizardComuna b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Reads as the commune name with a caret; the tint on hover shows it is a control. */
+.comunaSelect[data-slot='select-trigger'] {
+  width: auto;
+  height: auto;
+  gap: 4px;
+  margin-left: -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.comunaSelect[data-slot='select-trigger']:hover,
+.comunaSelect[data-slot='select-trigger'][data-popup-open] {
+  background: var(--action-tint);
+}
+
+.comunaSelect[data-slot='select-trigger'] svg {
+  color: var(--action);
+}
+
+.comunaMenu[data-slot='select-content'] {
+  width: auto;
+  min-width: 180px;
+}
+
+.stepper {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper li {
+  position: relative;
+  display: grid;
+  width: 96px;
+  justify-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Connector from the previous step's circle to this one. */
+.stepper li + li::before {
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  content: '';
+}
+
+.stepper li[data-complete] + li::before,
+.stepper li[data-complete]::before {
+  background: var(--action);
+}
+
+.stepMarker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-3);
+  background: var(--surface);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stepMarker svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stepper li[aria-current='step'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stepper li[aria-current='step'] .stepMarker,
+.stepper li[data-complete] .stepMarker {
+  border-color: var(--action);
+  color: #ffffff;
+  background: var(--action);
+}
+
+/* Step layout (steps 1-3) */
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 880px;
+  animation: stepIn 160ms ease-out;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.stepHeader p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stepBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.section h3,
+.sectionHead h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHead p,
+.hint {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.count {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.button[data-slot='button'] {
+  height: 36px;
+  padding-inline: 14px;
+  border-radius: var(--radius-control);
+}
+
+.secondary[data-slot='button'] {
+  height: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.secondary[data-slot='button']:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* Step 1: colegios */
+
+/* Form on the left, the chosen schools on a map on the right. */
+.stepWide {
+  max-width: 1200px;
+}
+
+.schoolsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.schoolsMap {
+  position: sticky;
+  top: 16px;
+  height: 460px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.schoolsForm {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+.formBlock {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formBlock > h3,
+.formBlock > legend {
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formBlock > h3 {
+  margin-bottom: 0;
+}
+
+/* Same segmented control as the commune filter on the route list. */
+.segmented {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.segmented button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.segmented button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.segmented button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(26 31 36 / 10%);
+  font-weight: 600;
+}
+
+.segmented button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.segmented button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+}
+
+.modeTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modeTile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 18px 16px 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.modeTile:hover {
+  background: var(--surface-2);
+}
+
+.modeTile:has(input:checked) {
+  border-color: var(--action);
+  background: var(--action-tint);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+
+.modeTile:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.modeTile input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Drawn radio: the native one is hidden so the whole tile is the target. */
+.modeTile::before {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+  transition: border-width 120ms ease;
+}
+
+.modeTile:has(input:checked)::before {
+  border: 5px solid var(--action);
+}
+
+.modeTile strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.modeTile small {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.schoolSlots {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schoolSlots > li {
+  --slot-color: var(--route-stop-school-1);
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.schoolSlots > li[data-second] {
+  --slot-color: var(--route-stop-school-2);
+}
+
+.slotMarker {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--slot-color);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.slotText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.slotText strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.slotText small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slotAdd {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 8px;
+  margin: -8px -8px -8px 0;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  color: var(--action-ink);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slotAdd svg {
+  width: 16px;
+  height: 16px;
+}
+
+.slotAdd:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.schoolSlots > li:has(.slotAdd:not(:disabled)):hover {
+  background: var(--action-tint);
+}
+
+.schoolSlots > li:has(.slotAdd) .slotMarker {
+  opacity: 0.45;
+}
+
+.slotAdd:focus-visible,
+.slotRemove:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.slotRemove {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+  background: none;
+  cursor: pointer;
+}
+
+.slotRemove svg {
+  width: 16px;
+  height: 16px;
+}
+
+.slotRemove:hover {
+  color: var(--negative);
+  background: var(--negative-tint);
+}
+
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.blockHead h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.blockNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.blockNote svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.checkRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.checkRow:hover {
+  background: var(--surface-2);
+}
+
+.checkRow:has(input:checked) {
+  border-color: transparent;
+  background: var(--action-tint);
+  color: var(--action-ink);
+}
+
+.checkRow:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.checkRow input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+/* Step 2: estudiantes */
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.categoryField {
+  display: grid;
+  gap: 6px;
+}
+
+.categoryField label {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.categoryField input {
+  height: 40px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.schoolGroup {
+  --slot-color: var(--route-stop-school-1);
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.schoolGroup[data-second] {
+  --slot-color: var(--route-stop-school-2);
+}
+
+.schoolGroup h4 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.schoolGroup .categoryField input {
+  background: var(--surface);
+}
+
+/* Right column of step 2: a live reading of what was entered. */
+.summaryPanel {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.summaryLabel {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.summaryFigure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: -8px 0 4px;
+  color: var(--action);
+  font-size: 52px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.summaryFigure span {
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.levelBars,
+.summarySchools,
+.summarySteps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levelBars li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.levelBars li[data-empty] {
+  color: var(--ink-3);
+}
+
+.levelBars strong,
+.summarySchools strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+.levelTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.levelTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+  transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.summarySchools {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.summarySchools li {
+  --slot-color: var(--route-stop-school-1);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.summarySchools li[data-second] {
+  --slot-color: var(--route-stop-school-2);
+}
+
+.summarySchools li > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summarySteps {
+  counter-reset: summary;
+  gap: 14px;
+}
+
+.summarySteps li {
+  position: relative;
+  padding-left: 38px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  counter-increment: summary;
+}
+
+.summarySteps li::before {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--action);
+  content: counter(summary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summarySteps b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelTrack i {
+    transition: none;
+  }
+}
+
+/* Step 3: paradas */
+
+.textAction {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--action-ink);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textAction:hover {
+  background: var(--action-tint);
+}
+
+.textAction:focus-visible {
+  outline: 2px solid var(--action);
+}
+
+.stopList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: grid;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  scroll-margin: 16px;
+  transition: box-shadow 150ms ease;
+}
+
+.stopActive {
+  box-shadow: inset 0 0 0 1.5px var(--action);
+}
+
+.stopHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Same numbered circle as the map marker and the route detail itinerary. */
+.stopNumber {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--action);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stopName {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schoolToggles {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.schoolToggle {
+  --toggle-color: var(--route-stop-school-1);
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-3);
+  background: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.schoolToggle[data-second] {
+  --toggle-color: var(--route-stop-school-2);
+}
+
+.schoolToggle[aria-pressed='true'] {
+  border-color: var(--toggle-color);
+  color: #ffffff;
+  background: var(--toggle-color);
+}
+
+.schoolToggle:focus-visible,
+.stopIconButton:focus-visible,
+.addStopSlot:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.stopActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.stopIconButton {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+  background: none;
+  cursor: pointer;
+}
+
+.stopIconButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stopIconButton:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.stopIconButton:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.stopDelete:hover:not(:disabled) {
+  color: var(--negative);
+  background: var(--negative-tint);
+}
+
+.stopBody {
+  display: grid;
+  gap: 10px;
+  padding-left: 36px;
+}
+
+.stopStudents {
+  --slot-color: var(--route-stop-school-1);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stopStudents[data-second] {
+  --slot-color: var(--route-stop-school-2);
+}
+
+.stopStudentsLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stopStudentsLegend .slotMarker {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.stopLevelGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stopLevelGrid label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stopLevelGrid input {
+  height: 34px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--negative);
+  font-size: 12px;
+}
+
+/* «Buscar parada» row closing the list, in the style of the empty school slots. */
+.addStopSlot {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 12px;
+  color: var(--action-ink);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addStopSlot svg {
+  width: 16px;
+  height: 16px;
+}
+
+.addStopSlot:hover:not(:disabled) {
+  border-color: var(--action);
+  background: var(--action-tint);
+}
+
+.addStopSlot:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.addStopRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.importDialog[data-slot='dialog-content'] {
+  width: min(32rem, 100vw - 2rem);
+  max-width: 32rem;
+}
+
+.importBody {
+  display: grid;
+  gap: 12px;
+}
+
+.importPicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.importPicker:hover {
+  background: var(--surface-2);
+}
+
+.importPicker:focus-within {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.importPicker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.importPicker > svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--action);
+}
+
+.importPicker span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.importPicker strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.importPicker small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.importBlank {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--action-ink);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.importBlank svg {
+  width: 14px;
+  height: 14px;
+}
+
+.importBlank:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.importResult {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stopsTotal {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.stopsTotal b {
+  color: var(--action);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.stopWarning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px 0 0 36px;
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.stopWarning svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Shown in the create-stop dialog when a catalog stop already sits at that point. */
+.duplicateNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--action-tint);
+  font-size: 13px;
+}
+
+.duplicateNotice button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--action);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The wizard map containers set the size and frame; the map just fills them. */
+.mapFill {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.stopsMap {
+  height: clamp(420px, calc(100vh - 380px), 620px);
+}
+
+.mapHint {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 12px;
+  color: var(--ink-2);
+  background: rgb(255 255 255 / 82%);
+  box-shadow: var(--shadow-overlay);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  font-size: 13px;
+}
+
+.mapHint svg {
+  width: 15px;
+  height: 15px;
+  color: #8a96a3;
+}
+
+.validationError {
+  margin: 0;
+}
+
+/* Step 4: preview */
+
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  max-width: 1200px;
+}
+
+.status {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.statusRunning {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+/* Result headline: the optimized distance leads, the comparison follows. */
+.resultHead {
+  display: grid;
+  gap: 14px;
+}
+
+.resultTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.resultFigures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 48px;
+  margin: 0;
+}
+
+.resultFigures > div {
+  display: grid;
+  gap: 4px;
+}
+
+.resultFigures dt {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.resultFigures dd {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.resultFigures dd small {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.resultFigures > div:first-child dd {
+  color: var(--action);
+  font-size: 56px;
+  letter-spacing: -0.04em;
+}
+
+.resultFigures > div:first-child dd small {
+  font-size: 18px;
+}
+
+.resultFigures .positive {
+  color: var(--positive);
+}
+
+.resultPending {
+  color: var(--ink-3);
+  font-size: 26px;
+}
+
+/* Approach comparison as bars; the entered order is a grey reference row. */
+.approachBars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.approachBar {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.approachBar:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.approachBar[aria-pressed='true'] {
+  background: var(--action-tint);
+}
+
+.approachBar:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.approachBar:disabled {
+  cursor: default;
+}
+
+.approachName {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.approachName strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.approachName small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approachName em {
+  color: var(--positive);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.approachTrack {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.approachTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #b7c2cd;
+  transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.approachBar[aria-pressed='true'] .approachTrack i {
+  background: var(--action);
+}
+
+.approachBar[aria-pressed='true'] .approachTrack {
+  background: var(--surface);
+}
+
+.approachKm {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.approachKm small {
+  margin-left: 3px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.approachReference {
+  cursor: default;
+}
+
+.approachReference .approachTrack i {
+  background: repeating-linear-gradient(135deg, #c9d1d9 0 5px, #dde3e9 5px 10px);
+}
+
+.approachReference .approachName strong,
+.approachReference .approachKm {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.approachError {
+  color: var(--negative);
+  font-size: 12px;
+}
+
+.mapToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.previewMap {
+  height: clamp(420px, 60vh, 600px);
+}
+
+.mapLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--action-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mapLink:hover {
+  text-decoration: underline;
+}
+
+.mapLink:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.mapLink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mapUnavailable {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .approachTrack i {
+    transition: none;
+  }
+}
+
+.mapPending {
+  display: grid;
+  min-height: 360px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  color: var(--ink-3);
+}
+
+.feedback {
+  display: grid;
+  gap: 8px;
+}
+
+.actionBar {
+  position: sticky;
+  z-index: 10;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dialogs and floating notice */
+
+.searchDialog[data-slot='dialog-content'] {
+  gap: 0;
+  width: min(40rem, 100vw - 2rem);
+  max-width: 40rem;
+  max-height: min(86dvh, 48rem);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.searchDialog [data-slot='dialog-header'] {
+  gap: 4px;
+  padding: 20px 56px 16px 20px;
+}
+
+.searchDialog [data-slot='dialog-title'] {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.searchDialog [data-slot='dialog-description'] {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.searchDialog [data-slot='dialog-close'] {
+  top: 14px;
+  right: 14px;
+  color: var(--ink-3);
+}
+
+.command {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.searchDialog [data-slot='command-input-wrapper'] {
+  padding: 0 20px 8px;
+}
+
+.searchDialog [data-slot='input-group'] {
+  height: 40px !important;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control) !important;
+  background: var(--surface);
+}
+
+.searchDialog [data-slot='input-group']:has(input:focus-visible) {
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action) !important;
+}
+
+.commandInput {
+  font-size: 14px;
+}
+
+.commandInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.commandInput::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.resultCount {
+  margin: 0;
+  padding: 4px 20px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.commandList {
+  min-height: 15rem;
+  max-height: min(52vh, 27rem);
+  padding: 0;
+}
+
+.commandList [data-slot='command-group'] {
+  padding: 0;
+}
+
+.searchCreate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--action-ink);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.searchCreate svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.searchCreate:hover {
+  background: var(--action-tint);
+}
+
+.searchCreate:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+.commandItem[data-slot='command-item'] {
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.commandItem[data-selected='true'],
+.commandItem[aria-selected='true'] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.commandItem:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+.resultIcon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+  color: var(--ink-3);
+}
+
+.resultText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resultText strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.resultText small {
+  color: var(--ink-3);
+  font-size: 13px;
+  white-space: normal;
+}
+
+.resultDistances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.distance {
+  display: inline-flex;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--ink-3);
+}
+
+.distance span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.distance strong {
+  flex: none;
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultDistances small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.studentModeDialog[data-slot='alert-dialog-content'][data-size='default'] {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(34rem, calc(100vw - 2rem));
+  max-width: 34rem;
+}
+
+.slowNotice {
+  position: fixed;
+  z-index: 80;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(26 31 36 / 12%);
+}
+
+.slowNotice > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--ink-3);
+}
+
+.slowNotice > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.slowNotice strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.slowNotice p {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (width <= 760px) {
+  .methodOptions,
+  .schoolsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schoolsMap {
+    position: static;
+    height: 320px;
+  }
+
+  .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+
+  .metrics > div,
+  .metrics > div:first-child {
+    padding: 0 16px;
+  }
+
+  .metrics > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (width <= 540px) {
+  .stepper {
+    gap: 12px;
+  }
+
+  .stepper li {
+    font-size: 12px;
+  }
+
+  .stepMarker:not(:has(svg)) {
+    display: none;
+  }
+
+  .stepBody,
+  .step {
+    gap: 20px;
+  }
+
+  .sectionHead,
+  .previewHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .previewHeader .status {
+    align-self: flex-start;
+  }
+
+  .stopHeader {
+    flex-wrap: wrap;
+  }
+
+  .stopIdentity {
+    flex-basis: calc(100% - 34px);
+  }
+
+  .stopActions {
+    margin-left: 26px;
+  }
+
+  .stopBody {
+    padding-left: 0;
+  }
+
+  .footer,
+  .actionBar,
+  .actionGroup {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .actionBar {
+    position: static;
+  }
+
+  .metrics dd {
+    font-size: 20px;
+  }
+
+  .approach {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .approachDistance {
+    grid-column: 2;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .slowNotice {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+}

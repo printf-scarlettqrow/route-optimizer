@@ -1,0 +1,775 @@
+.detail {
+  display: grid;
+  width: min(100%, 1200px);
+  min-width: 0;
+  gap: 16px;
+  margin-inline: auto;
+  color: var(--ink);
+}
+.exportError {
+  margin: 0;
+  color: var(--negative);
+  font-size: 14px;
+}
+
+/* Route header: identity and actions on top, the figures on their own row below. */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 36px;
+  padding: 4px 0 8px;
+}
+.identity {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px -2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--action-ink);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.back svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 150ms ease;
+}
+.back:hover {
+  color: var(--action);
+}
+.back:hover svg {
+  transform: translateX(-2px);
+}
+.back:focus-visible {
+  outline: 2px solid var(--action);
+}
+.code {
+  margin: 0;
+  font-size: 48px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  list-style: none;
+}
+.context li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.context svg {
+  width: 16px;
+  height: 16px;
+  color: var(--action);
+}
+/* Optimized distance leads; the other three sit beside it, smaller, on the same baseline. */
+.figures {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-end;
+  gap: 16px 44px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.figures > div {
+  display: grid;
+  gap: 4px;
+}
+.figures dt {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.figures dd {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.figures > div:first-child dd {
+  color: var(--action);
+  font-size: 44px;
+  letter-spacing: -0.035em;
+}
+.figures dd span {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.figures > div:first-child dd span {
+  font-size: 16px;
+}
+.actions {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+}
+.bandButton {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease;
+}
+.bandButton svg,
+.bandIconButton svg {
+  width: 16px;
+  height: 16px;
+}
+.bandButton:hover:not(:disabled) {
+  background: var(--uoh-50, #eef5fb);
+}
+.bandButton:active:not(:disabled),
+.bandIconButton:active {
+  transform: scale(0.97);
+}
+.bandButton:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.bandPrimary {
+  border-color: var(--action);
+  color: #ffffff;
+  background: var(--action);
+}
+.bandPrimary:hover:not(:disabled) {
+  border-color: var(--uoh-700, #00548f);
+  background: var(--uoh-700, #00548f);
+}
+.bandIconButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-3);
+  background: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+.bandIconButton:hover {
+  color: var(--negative);
+  background: var(--uoh-50, #eef5fb);
+}
+.bandButton:focus-visible,
+.bandIconButton:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.loadTitle {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.loadError {
+  margin: 0;
+  color: var(--on-band-muted);
+  font-size: 14px;
+}
+
+/* Tabs under the band */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  position: relative;
+  padding: 10px 14px 12px;
+  border: 0;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.tabs button::after {
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--action);
+  content: '';
+  transform: scaleX(0);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tabs button[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+.tabs button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.tabPanel {
+  min-width: 0;
+}
+
+/* Map tab: map and itinerary share one height, sized to the window. */
+.overview {
+  display: grid;
+  height: clamp(480px, calc(100vh - 360px), 760px);
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+}
+.mapColumn {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.map {
+  min-height: 0;
+  flex: 1;
+  height: auto;
+}
+.mapFallback {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  place-items: center;
+  border-radius: var(--radius-panel);
+  color: var(--ink-3);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.mapNote {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.itinerary {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.itineraryHeader {
+  display: grid;
+  gap: 8px;
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.segmented button {
+  flex: 1;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.segmented button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(26 31 36 / 10%);
+  font-weight: 600;
+}
+.segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.orderLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.orderLine strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.mapsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--action-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.mapsLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mapsLink svg {
+  width: 14px;
+  height: 14px;
+}
+.mapsUnavailable {
+  font-size: 12px;
+}
+
+/* Itinerary as a timeline: a rail joins the numbered stops and ends at the school squares. */
+.timeline {
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+.timeline li::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: var(--uoh-100);
+  content: '';
+}
+.timeline li:first-child::before {
+  top: 50%;
+}
+.timeline li:last-child::before {
+  bottom: 50%;
+}
+.marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--action);
+  box-shadow: 0 0 0 3px var(--surface);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.marker[data-school] {
+  width: 22px;
+  height: 22px;
+  margin-inline: 3px;
+  border-radius: 6px;
+}
+.marker[data-school='1'] {
+  background: var(--route-stop-school-1, #1d4ed8);
+}
+.marker[data-school='2'] {
+  background: var(--route-stop-school-2, #b91c1c);
+}
+.stepBody {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.stepBody strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.timelineSchool .stepBody strong {
+  font-weight: 650;
+}
+.stepBody small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.servedDots {
+  display: inline-flex;
+  gap: 3px;
+}
+.schoolOneDot,
+.schoolTwoDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.schoolOneDot {
+  background: var(--route-stop-school-1, #1d4ed8);
+}
+.schoolTwoDot {
+  background: var(--route-stop-school-2, #b91c1c);
+}
+
+/* Students tab: levels and schools side by side. */
+.students {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  max-width: 960px;
+  padding-top: 8px;
+}
+.students h4 {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.levels,
+.schoolCounts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.levels li {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.levels li[data-empty] {
+  color: var(--ink-3);
+}
+.levels strong,
+.schoolCounts strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+.levelBar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.levelBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+}
+.schoolCounts li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.schoolCounts .schoolOneDot,
+.schoolCounts .schoolTwoDot {
+  width: 10px;
+  height: 10px;
+}
+
+.notice {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: var(--radius-panel);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .figures {
+    gap: 16px 28px;
+  }
+  .overview {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map {
+    height: 420px;
+    flex: none;
+  }
+  .students {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* Stop-by-stop view: replaces the itinerary list while it is open. */
+.guideStart {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--action-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.guideStart svg {
+  width: 16px;
+  height: 16px;
+}
+.guideStart:hover {
+  border-color: var(--action);
+  background: var(--action-tint);
+}
+.guideStart:focus-visible,
+.guideExit:focus-visible,
+.guideTrack button:focus-visible,
+.guideName:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.guide {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+.guideHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.guideCount {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.guideExit {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+  background: none;
+  cursor: pointer;
+}
+.guideExit:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.guideExit svg {
+  width: 16px;
+  height: 16px;
+}
+/* One segment per point: filled up to where the bus is, so the track reads as distance travelled. */
+.guideTrack {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guideTrack li {
+  display: flex;
+  flex: 1;
+}
+.guideTrack button {
+  flex: 1;
+  height: 16px;
+  padding: 6px 0;
+  border: 0;
+  background: var(--uoh-100) content-box;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.guideTrack button[data-state='done'] {
+  background-color: var(--uoh-300, #66acdf);
+}
+.guideTrack button[data-state='current'] {
+  background-color: var(--action);
+}
+.guideTrack button:hover:not([data-state='current']) {
+  background-color: var(--uoh-200, #99c8ea);
+}
+.guideBody {
+  display: grid;
+  gap: 6px;
+  animation: guideIn 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.guideName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.guideSchoolMark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+  background: var(--route-stop-school-1, #1d4ed8);
+}
+.guideSchoolMark[data-school='2'] {
+  background: var(--route-stop-school-2, #b91c1c);
+}
+.guideRole {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.guideFacts {
+  display: grid;
+  margin: 10px 0 0;
+  border-top: 1px solid var(--line);
+}
+.guideFacts div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.guideFacts dt {
+  color: var(--ink-3);
+}
+.guideFacts dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.guideFooter {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+.guideNext {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guideNext strong {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.guideNav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.guideNav button {
+  justify-content: center;
+}
+.guideNav button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.guideHint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+@keyframes guideIn {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideBody {
+    animation: none;
+  }
+}

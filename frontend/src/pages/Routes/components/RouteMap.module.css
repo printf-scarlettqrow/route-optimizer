@@ -1,0 +1,202 @@
+/* Zero specificity so a host `className` can set size and border without ordering games. */
+:where(.mapFrame) {
+  position: relative;
+  height: min(62vh, 620px);
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.mapFrame > :global(.leaflet-container) {
+  width: 100%;
+  height: 100%;
+}
+
+.map {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.recenter {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.recenter svg {
+  color: var(--ink-3);
+}
+
+.recenter:hover {
+  background: var(--surface-2);
+}
+
+.recenter:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.mapLoading,
+.tileError {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 500;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.tileError {
+  top: auto;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tileError button {
+  color: var(--action-ink);
+  font-weight: 500;
+}
+
+/* Frosted like the catalog record card; collapses to its title row so the map stays clear. */
+.mapLegend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 500;
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  max-width: min(360px, calc(100% - 24px));
+  padding: 8px 12px 10px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 12px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 78%);
+  box-shadow:
+    var(--shadow-overlay),
+    inset 0 0 0 1px rgb(26 31 36 / 6%);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  font-size: 13px;
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .mapLegend {
+    background: var(--surface);
+  }
+}
+.mapLegend[data-collapsed] {
+  padding-bottom: 8px;
+}
+.legendToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.legendToggle:hover {
+  color: var(--ink);
+}
+.legendToggle:focus-visible {
+  outline: 2px solid var(--action);
+}
+.legendToggle svg {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mapLegend[data-collapsed] .legendToggle svg {
+  transform: rotate(180deg);
+}
+.legendDots {
+  display: inline-flex;
+  gap: 3px;
+}
+.mapLegend ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mapLegend li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapLegend li .swatch {
+  flex: none;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.schoolOne {
+  background: var(--route-stop-school-1);
+}
+
+.schoolTwo {
+  background: var(--route-stop-school-2);
+}
+
+.shared {
+  background: var(--route-stop-shared);
+}
+
+.createHere {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--action);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.createHere:hover {
+  background: var(--action-hover);
+}
