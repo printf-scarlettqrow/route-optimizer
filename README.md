@@ -51,7 +51,7 @@ Si cierras a mitad de camino, el borrador queda guardado: en Rutas aparece «Con
 - **Estudiantes:** por nivel y por colegio.
 - **Comparación:** la ruta frente a las demás de su comuna.
 
-**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
+**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo, y bajo el mapa aparece el gráfico **Estudiantes a bordo**: resalta la parada actual, atenúa las que vienen y permite saltar a una parada haciendo clic en su barra. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
 
 **Editar, exportar o eliminar.** **Editar recorrido** abre el asistente con la ruta cargada; al terminar se calcula de nuevo. **Excel** descarga el reporte de esa ruta. El ícono de papelera la elimina.
 

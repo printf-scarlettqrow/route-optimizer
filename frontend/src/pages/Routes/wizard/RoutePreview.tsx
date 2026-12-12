@@ -11,6 +11,7 @@ import type {
 import ErrorNotice from '../components/ErrorNotice';
 import { previewGuideSteps } from '../guideSteps';
 import { RouteOccupancyChart } from '../lazyComponents';
+import { columnsFromSolution } from '../occupancy';
 import { draftTotalStudents, hasUnknownStudentCounts } from '../routeDraft';
 import { googleMapsDirectionsUrl } from '../routeDisplay';
 import styles from './RouteWizard.module.css';
@@ -212,7 +213,10 @@ export default function RoutePreview({
             </p>
           )}
           <Suspense fallback={<p role="status">Preparando gráfico de estudiantes…</p>}>
-            <RouteOccupancyChart solution={solution} draft={draft} />
+            <RouteOccupancyChart
+              columns={columnsFromSolution(solution, draft)}
+              schoolNames={draft.schools.map((school) => school.name)}
+            />
           </Suspense>
         </>
       )}

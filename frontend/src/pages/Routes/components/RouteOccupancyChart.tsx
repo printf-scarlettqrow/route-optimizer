@@ -1,65 +1,34 @@
-import { useMemo, useState } from 'react';
-import type { CreateRouteDraft, RouteSolution } from '../../../types/routes';
+import { useEffect, useRef, useState } from 'react';
+import type { OccupancyColumn } from '../occupancy';
 import styles from './RouteOccupancyChart.module.css';
 
-type Props = { solution: RouteSolution; draft: CreateRouteDraft };
-
-type Column = {
-  key: string;
-  /** Stop number, or the school's marker number. */
-  label: string;
-  school: number | null;
-  name: string;
-  /** On board after the visit, per school; null when a count is unknown. */
-  counts: (number | null)[];
-  total: number | null;
-  /** Students who got off here (schools only). */
-  dropoff: number;
+type Props = {
+  columns: OccupancyColumn[];
+  schoolNames: string[];
+  /** Stop-by-stop view: the point the bus is at; later points fade. */
+  current?: number | null;
+  onSelect?: (index: number) => void;
+  className?: string;
 };
 
 /** School names come with their address; the chart only needs the name. */
 const shortName = (name: string) => name.split(/ - |,/)[0].trim();
 
-export default function RouteOccupancyChart({ solution, draft }: Props) {
-  const columns = useMemo<Column[]>(() => {
-    let stopNumber = 0;
-    return solution.orderedVisits.flatMap<Column>((visit, index) => {
-      const load = solution.visitLoads[index];
-      const counts = draft.schools.map((school) => load?.occupancyBySchool[school.schoolId] ?? null);
-      const total = counts.some((value) => value === null)
-        ? null
-        : counts.reduce<number>((sum, value) => sum + (value ?? 0), 0);
-      if (visit.type === 'school') {
-        const school = draft.schools.findIndex((item) => item.schoolId === visit.schoolId);
-        if (school < 0) return [];
-        return [
-          {
-            key: `school-${index}`,
-            label: String(school + 1),
-            school,
-            name: visit.name,
-            counts,
-            total,
-            dropoff: load?.alighted ?? 0,
-          },
-        ];
-      }
-      stopNumber += 1;
-      return [
-        {
-          key: `stop-${index}`,
-          label: String(stopNumber),
-          school: null,
-          name: visit.name,
-          counts,
-          total,
-          dropoff: 0,
-        },
-      ];
-    });
-  }, [solution, draft]);
+export default function RouteOccupancyChart({
+  columns,
+  schoolNames,
+  current = null,
+  onSelect,
+  className,
+}: Props) {
   const maxLoad = Math.max(1, ...columns.map((column) => (column.total ?? 0) + column.dropoff));
-  const [active, setActive] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const active = hovered ?? current;
+  const currentRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    // Keep the bus's point in sight when the chart is wider than its frame.
+    currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [current]);
   // Smooth line through each column's total; x in column units of 100, y in % of the plot.
   const points = columns.map((column, index) => ({
     x: index * 100 + 50,
@@ -77,7 +46,11 @@ export default function RouteOccupancyChart({ solution, draft }: Props) {
   const activePoint = active === null ? null : points[active];
 
   return (
-    <section className={styles.chartSection} id="route-occupancy-chart" aria-labelledby="boarding-title">
+    <section
+      className={className ? `${styles.chartSection} ${className}` : styles.chartSection}
+      id="route-occupancy-chart"
+      aria-labelledby="boarding-title"
+    >
       <header className={styles.header}>
         <h3 id="boarding-title">Estudiantes a bordo</h3>
         <ul className={styles.legend} aria-label="Leyenda">
@@ -85,13 +58,13 @@ export default function RouteOccupancyChart({ solution, draft }: Props) {
             <i className={styles.lineSwatch} aria-hidden="true" />
             Total a bordo
           </li>
-          {draft.schools.length > 1 &&
-            draft.schools.map((school, index) => (
-              <li key={school.schoolId}>
+          {schoolNames.length > 1 &&
+            schoolNames.map((name, index) => (
+              <li key={name}>
                 <i className={styles.marker} data-school={index} aria-hidden="true">
                   {index + 1}
                 </i>
-                {shortName(school.name)}
+                {shortName(name)}
               </li>
             ))}
         </ul>
@@ -121,15 +94,30 @@ export default function RouteOccupancyChart({ solution, draft }: Props) {
                 return (
                   <li
                     key={column.key}
+                    ref={current === columnIndex ? currentRef : undefined}
                     className={styles.column}
                     data-active={active === columnIndex || undefined}
+                    data-current={current === columnIndex || undefined}
+                    data-ahead={current !== null && columnIndex > current ? true : undefined}
                     title={column.name}
                     aria-label={description}
+                    aria-current={current === columnIndex ? 'step' : undefined}
                     tabIndex={0}
-                    onMouseEnter={() => setActive(columnIndex)}
-                    onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(columnIndex)}
-                    onBlur={() => setActive(null)}
+                    onMouseEnter={() => setHovered(columnIndex)}
+                    onMouseLeave={() => setHovered(null)}
+                    onFocus={() => setHovered(columnIndex)}
+                    onBlur={() => setHovered(null)}
+                    onClick={onSelect ? () => onSelect(columnIndex) : undefined}
+                    onKeyDown={
+                      onSelect
+                        ? (event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              onSelect(columnIndex);
+                            }
+                          }
+                        : undefined
+                    }
                   >
                     <div className={styles.plot} aria-hidden="true">
                       <div

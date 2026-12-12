@@ -773,3 +773,9 @@
     animation: none;
   }
 }
+/* Students on board under the map while going stop by stop; compact so the map keeps its room. */
+.guideChart {
+  --occupancy-plot-height: 88px;
+  flex: none;
+  gap: 8px;
+}
