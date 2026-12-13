@@ -150,10 +150,12 @@ REQUIRED = {
     SCHEDULES: ("Código de ruta", "Colegio"),
 }
 
-BLUE, GREY_HEADER, GREY_FILL, GREY_TEXT, INK = "0075C9", "6B7785", "F1F3F5", "4A5560", "1A1F24"
+BLUE, GREY_HEADER, GREY_TEXT, INK = "0075C9", "6B7785", "4A5560", "1A1F24"
 EDIT_HEADER = PatternFill("solid", fgColor=BLUE)
 CALC_HEADER = PatternFill("solid", fgColor=GREY_HEADER)
-CALC_CELL = PatternFill("solid", fgColor=GREY_FILL)
+# Blue cells are for the user, grey cells are calculated; «—» (not applicable) cells stay white.
+EDIT_CELL = PatternFill("solid", fgColor="CFE3F5")
+CALC_CELL = PatternFill("solid", fgColor="ECEEF0")
 ROUTE_DIVIDER = Border(top=Side(style="thin", color="B9C2CC"))
 VALIDATION_ROWS = 5000
 NUMBER_FORMATS = {
@@ -189,7 +191,6 @@ FORM_STOP_HEADERS = (
 )
 FORM_SCHEDULE_HEADERS = ("Colegio", *TIME_HEADERS)
 FORM_STOP_ROWS, FORM_SCHEDULE_ROWS = 40, 2
-FORM_VALUE = PatternFill("solid", fgColor="EEF5FB")
 
 
 class SheetRow(int):
@@ -395,13 +396,13 @@ def write_header(ws, sheet):
     ws.freeze_panes = "B2"
 
 
-def write_rows(ws, sheet, rows, grey_cells=lambda row: ()):
+def write_rows(ws, sheet, rows, not_applicable=lambda row: ()):
     names = headers(sheet)
     calculated = {header for header, _w, editable, _n in COLUMNS[sheet] if not editable}
     previous_code = None
     for row in rows:
         append_data_row(ws, [row.get(header) for header in names])
-        greys = calculated | set(grey_cells(row))
+        blank = set(not_applicable(row))
         divider = previous_code is not None and row["Código de ruta"] != previous_code
         previous_code = row["Código de ruta"]
         for index, header in enumerate(names, start=1):
@@ -409,9 +410,13 @@ def write_rows(ws, sheet, rows, grey_cells=lambda row: ()):
             cell.alignment = Alignment(vertical="top", wrap_text=header in ("Colegios",))
             if header in NUMBER_FORMATS:
                 cell.number_format = NUMBER_FORMATS[header]
-            if header in greys:
+            if header in calculated:
                 cell.fill = CALC_CELL
                 cell.font = Font(color=GREY_TEXT)
+            elif header in blank:
+                cell.font = Font(color=GREY_TEXT)
+            else:
+                cell.fill = EDIT_CELL
             if divider:
                 cell.border = ROUTE_DIVIDER
     last_column = get_column_letter(len(names))
@@ -471,13 +476,10 @@ def write_help(ws, exported_at, scope):
         (
             "Colores",
             [
-                ("Encabezado azul", "Datos de la ruta. Puedes editarlos y volver a importar."),
-                (
-                    "Encabezado gris",
-                    "Lo calcula el sistema. Si lo cambias, se ignora al importar.",
-                ),
+                ("Celda azul", "La completas o cambias tú."),
+                ("Celda gris", "La calcula la app. No la cambies: se ignora al importar."),
+                ("Celda blanca con —", "El dato no aplica a esa fila. Puedes dejarlo así."),
                 ("Ayuda", "Selecciona un encabezado para ver qué va en esa columna."),
-                ("—", "El dato no aplica a esa fila. Puedes dejarlo así o reemplazarlo."),
             ],
         ),
         (
@@ -546,6 +548,9 @@ def write_help(ws, exported_at, scope):
             ws.cell(ws.max_row, 1).font = Font(bold=True, color=INK)
             for cell in ws[ws.max_row]:
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
+            swatch = {"Celda azul": EDIT_CELL, "Celda gris": CALC_CELL}.get(label)
+            if swatch:
+                ws.cell(ws.max_row, 1).fill = swatch
 
 
 def write_control(ws, exported_at, versions):
@@ -571,6 +576,8 @@ def form_table(ws, header_names, rows):
     first = ws.max_row + 1
     for _ in range(rows):
         ws.append([None] * len(header_names))
+        for cell in ws[ws.max_row]:
+            cell.fill = EDIT_CELL
     return first, ws.max_row
 
 
@@ -602,7 +609,7 @@ def write_form(ws, school_list_rows):
         row = ws.max_row
         ws.cell(row, 1).font = Font(bold=True, color=INK)
         ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=3)
-        ws.cell(row, 2).fill = FORM_VALUE
+        ws.cell(row, 2).fill = EDIT_CELL
         ws.cell(row, 4).font = Font(color=GREY_TEXT)
         if label == "Modo estudiantes":
             form_list(ws, f"B{row}", (MODE_TOTAL, MODE_PER_STOP))

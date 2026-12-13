@@ -15,12 +15,12 @@ Planifica las rutas de transporte escolar de una comuna y descubre cuántos kil�
     <th width="33%">Decidir</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/detalle-ruta.jpg" alt="Detalle de una ruta con su mapa, el itinerario y las horas estimadas"></td>
+    <td><img src="docs/screenshots/detalle-ruta.jpg" alt="Detalle de una ruta con su mapa y el itinerario"></td>
     <td><img src="docs/screenshots/parada-por-parada.jpg" alt="Vista parada por parada con el tramo en el mapa y los datos de la parada"></td>
     <td><img src="docs/screenshots/estrategias.png" alt="Kilómetros de las tres estrategias para dos colegios"></td>
   </tr>
   <tr>
-    <td>Orden ingresado y orden optimizado, con el ahorro en km y la hora estimada en cada parada.</td>
+    <td>Orden ingresado y orden optimizado, con el ahorro en km.</td>
     <td>Cada tramo en el mapa, con quién sube, quién baja y cuántos van a bordo.</td>
     <td>Con dos colegios, compara tres estrategias y elige la más corta.</td>
   </tr>
@@ -30,7 +30,6 @@ Planifica las rutas de transporte escolar de una comuna y descubre cuántos kil�
 
 - **Optimiza rutas** con uno o dos colegios, por calles reales (OSRM y Google OR-Tools).
 - **Tres estrategias para dos colegios:** colegios al final, orden flexible o un colegio y luego el otro.
-- **Horarios por parada,** calculados para llegar a cada colegio a su hora de entrada.
 - **Parada por parada:** el recorrido tramo a tramo, con estudiantes a bordo y gráfico de ocupación.
 - **Excel de ida y vuelta:** reporte para compartir y planilla para editar o crear rutas, con revisión antes de guardar y botón para deshacer.
 - **Catálogo de paradas y colegios** con mapa, avisos de puntos repetidos a menos de 50 m y reemplazo de paradas.

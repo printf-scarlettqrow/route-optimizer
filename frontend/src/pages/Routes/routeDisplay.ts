@@ -2,10 +2,6 @@ import type { MapCoordinate } from '../../types/routes';
 
 export const formatKm = (value: number) => value.toLocaleString('es-CL', { maximumFractionDigits: 3 });
 
-/** Minute of the day as a 24-hour clock, e.g. 455 → "7:35". */
-export const formatClock = (minutes: number) =>
-  `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
-
 export const formatCoordinate = ({ latitude, longitude }: MapCoordinate) =>
   `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
 

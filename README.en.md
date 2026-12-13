@@ -15,12 +15,12 @@ Plan a commune's school bus routes and see how many kilometres you can save. UOH
     <th width="33%">Decide</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/detalle-ruta.jpg" alt="Route detail with its map, itinerary and estimated times"></td>
+    <td><img src="docs/screenshots/detalle-ruta.jpg" alt="Route detail with its map and itinerary"></td>
     <td><img src="docs/screenshots/parada-por-parada.jpg" alt="Stop-by-stop view with the leg on the map and the stop's details"></td>
     <td><img src="docs/screenshots/estrategias.png" alt="Kilometres of the three two-school strategies"></td>
   </tr>
   <tr>
-    <td>Entered order and optimized order, with the kilometres saved and the estimated time at every stop.</td>
+    <td>Entered order and optimized order, with the kilometres saved.</td>
     <td>Each leg on the map, with who boards, who gets off and how many are on board.</td>
     <td>With two schools, compare three strategies and pick the shortest.</td>
   </tr>
@@ -30,7 +30,6 @@ Plan a commune's school bus routes and see how many kilometres you can save. UOH
 
 - **Route optimization** for one or two schools, along real roads (OSRM and Google OR-Tools).
 - **Three two-school strategies:** schools last, flexible order, or one school after the other.
-- **Times at every stop,** worked out so the bus reaches each school by its entry time.
 - **Stop by stop:** the route leg by leg, with students on board and an occupancy chart.
 - **Excel both ways:** a report to share and a spreadsheet to edit or create routes, reviewed before saving and with an undo button.
 - **Stop and school catalog** with a map, warnings for points less than 50 m apart and stop replacement.

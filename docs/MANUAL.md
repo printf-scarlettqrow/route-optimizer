@@ -44,15 +44,13 @@ La lista muestra una tarjeta por ruta, con pestañas por comuna y un buscador po
 
 Si cierras a mitad de camino, el borrador queda guardado: en Rutas aparece «Continuar borrador».
 
-**Ver una ruta.** Haz clic en su tarjeta. Arriba están la distancia optimizada, la del orden ingresado, el ahorro y los estudiantes; en rutas de dos colegios también la estrategia usada. Debajo hay tres pestañas:
+**Ver una ruta.** Haz clic en su tarjeta. Arriba están la comuna, los colegios, los estudiantes y, en rutas de dos colegios, la estrategia usada; debajo, la distancia optimizada, la del orden ingresado y el ahorro. Luego hay tres pestañas:
 
-- **Mapa e itinerario:** el recorrido en el mapa y la lista de paradas, con la hora estimada de paso por cada una. El selector cambia entre el orden optimizado y el ingresado. «Google Maps» abre el recorrido en Google Maps.
+- **Mapa e itinerario:** el recorrido en el mapa y la lista de paradas. El selector cambia entre el orden optimizado y el ingresado. «Google Maps» abre el recorrido en Google Maps.
 - **Estudiantes:** por nivel y por colegio. En rutas «Por parada», el gráfico **Estudiantes a bordo** muestra cuántos van en el bus en cada parada y cuántos bajan en cada colegio, en el orden elegido en el mapa.
 - **Comparación:** en rutas de dos colegios, los km de las tres estrategias junto al orden ingresado, con la estrategia en uso destacada. Debajo, la ruta frente a las demás de su comuna. R-004 es un buen ejemplo: 28,9 km con colegios al final, 27,7 km con un colegio y luego el otro, y 23 km con orden flexible.
 
-**Horarios.** Las horas se calculan para llegar a cada colegio a su hora de entrada de lunes a jueves, suponiendo 30 km/h de promedio y 1 minuto detenido en cada parada. Si un colegio queda con tiempo de sobra, su fila dice cuántos minutos antes llega. Son estimaciones para planificar, no horas exactas.
-
-**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, la hora estimada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
+**Ver parada por parada.** En «Mapa e itinerario», pulsa **Ver parada por parada**. El mapa se acerca a cada tramo y un panel muestra la parada, a qué colegio van sus estudiantes, los km del tramo y los acumulados. En rutas «Por parada» también muestra los estudiantes que suben o bajan y los que van a bordo. Avanza con **Siguiente** y **Anterior**, con las flechas del teclado o haciendo clic en una parada del mapa. **Esc** o la **X** vuelve a la lista.
 
 **Editar, exportar o eliminar.** **Editar recorrido** abre el asistente con la ruta cargada; al terminar se calcula de nuevo. **Excel** descarga el reporte de esa ruta. El ícono de papelera la elimina.
 
@@ -80,7 +78,7 @@ El reporte es para leer, imprimir o compartir; no se vuelve a subir.
 
 **1. Descarga la planilla.** Elige una comuna, o todas, y pulsa **Descargar planilla**. Trae:
 
-- **Rutas, Paradas y Horarios:** tus rutas actuales. Cambia solo las columnas de encabezado **azul**; las grises las calcula la app. Al hacer clic en un encabezado aparece una explicación. «—» indica que el dato no aplica.
+- **Rutas, Paradas y Horarios:** tus rutas actuales. Las celdas **azules** las completas o cambias tú; las **grises** las calcula la app, como «Orden optimizado», y se ignoran al importar. Las celdas blancas con «—» indican que el dato no aplica a esa fila. Al hacer clic en un encabezado aparece una explicación.
 - **Ruta nueva:** una ficha vacía para crear una ruta. Arriba van los datos (código nuevo, comuna, modo de estudiantes, condiciones), luego las paradas en orden y al final el colegio, y después el horario. Para crear varias rutas, duplica la hoja (clic derecho en la pestaña, «Mover o copiar»). Las fichas vacías se ignoran.
 - **Instrucciones:** el resumen de todo lo anterior.
 

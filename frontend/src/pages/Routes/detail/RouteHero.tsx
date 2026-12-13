@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, MapPin, Repeat, School, UserRound, Waypoints } from 'lucide-react';
+import { ArrowLeft, MapPin, Repeat, School, UserRound, Users, Waypoints } from 'lucide-react';
 import { comunaName } from '../../../data/catalog';
 import { twoSchoolApproaches } from '../../../data/routes';
 import type { ApiRoute } from '../../../types/routes';
@@ -12,7 +12,7 @@ type Props = { route: ApiRoute; schoolCount: number; actions: ReactNode; onBack:
 const km = (value: number | null) =>
   value === null ? '—' : value.toLocaleString('es-CL', { maximumFractionDigits: 1 });
 
-/** The route header: code, context and actions on top, the four figures below. */
+/** The route header: code, context and actions on top, the three distance figures below. */
 export default function RouteHero({ route, schoolCount, actions, onBack }: Props) {
   const comparison = distanceComparison(route);
   const approach = schoolCount === 2 && route.approach ? twoSchoolApproaches[route.approach] : undefined;
@@ -22,11 +22,24 @@ export default function RouteHero({ route, schoolCount, actions, onBack }: Props
     approach ? { icon: Waypoints, text: approach.label, title: approach.description } : null,
     route.permiteDosVueltas ? { icon: Repeat, text: 'Dos vueltas' } : null,
     route.requiresAuxiliary ? { icon: UserRound, text: 'Con auxiliar' } : null,
+    route.totalStudents === null
+      ? null
+      : {
+          icon: Users,
+          text: `${route.totalStudents.toLocaleString('es-CL')} ${route.totalStudents === 1 ? 'estudiante' : 'estudiantes'}`,
+        },
   ].filter((item) => item !== null);
   const savingText =
     comparison.percent === null
       ? '—'
-      : `${comparison.percent < 0 ? '+' : ''}${Math.abs(comparison.percent).toLocaleString('es-CL', { maximumFractionDigits: 1 })}%`;
+      : `${comparison.percent < 0 ? '+' : ''}${Math.abs(comparison.percent).toLocaleString('es-CL', { maximumFractionDigits: 1 })} %`;
+  const changeKm = comparison.changeKm === null ? null : km(Math.abs(comparison.changeKm));
+  const savingLabel =
+    comparison.percent !== null && comparison.percent < 0
+      ? `Distancia extra de ${changeKm} km`
+      : changeKm === null
+        ? 'Ahorro'
+        : `Ahorro de ${changeKm} km`;
 
   return (
     <header className={styles.band}>
@@ -61,16 +74,13 @@ export default function RouteHero({ route, schoolCount, actions, onBack }: Props
           </dd>
         </div>
         <div
+          className={comparison.percent !== null && comparison.percent > 0 ? styles.saving : undefined}
           aria-label={
             comparison.percent === null ? comparison.label : `${comparison.value} ${comparison.label}`
           }
         >
-          <dt>{comparison.percent !== null && comparison.percent < 0 ? 'Distancia extra' : 'Ahorro'}</dt>
+          <dt>{savingLabel}</dt>
           <dd>{savingText}</dd>
-        </div>
-        <div>
-          <dt>Estudiantes</dt>
-          <dd>{route.totalStudents === null ? '—' : route.totalStudents.toLocaleString('es-CL')}</dd>
         </div>
       </dl>
       <div className={styles.actions}>{actions}</div>

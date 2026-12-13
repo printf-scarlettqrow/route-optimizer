@@ -7,7 +7,6 @@ from .domain import STUDENT_LEVELS
 from .errors import ApiError
 from .osrm import OSRMUnavailable
 from .road_network import road_geometry
-from .route_schedule import route_arrivals
 from .route_summaries import route_summary
 
 
@@ -207,7 +206,4 @@ def route_detail(connection, code):
         "optimized_geometry": geometry_for(optimized) if optimized else None,
         # Strategy behind a two-school route's optimized order; None when unknown or one school.
         "enfoque": approach["enfoque"] if approach else None,
-        # Estimated minute of the day at each stop of each order (see route_schedule).
-        "arrivals_original": route_arrivals(connection, row["id"], summary["stops"]),
-        "arrivals_optimized": route_arrivals(connection, row["id"], summary["optimized_order"]),
     }

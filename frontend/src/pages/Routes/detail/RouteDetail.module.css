@@ -82,15 +82,14 @@
   height: 16px;
   color: var(--action);
 }
-/* Optimized distance leads; the other three sit beside it, smaller, on the same baseline. */
+/* Figures sit apart from the context line; colour only on the saving. */
 .figures {
   display: flex;
   grid-column: 1 / -1;
-  align-items: flex-end;
-  gap: 16px 44px;
+  gap: 16px 56px;
   flex-wrap: wrap;
-  margin: 0;
-  padding-top: 18px;
+  margin: 14px 0 0;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 .figures > div {
@@ -99,7 +98,7 @@
 }
 .figures dt {
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -108,26 +107,21 @@
   align-items: baseline;
   gap: 4px;
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.05;
+  line-height: 1.1;
   white-space: nowrap;
 }
-.figures > div:first-child dd {
-  color: var(--action);
-  font-size: 44px;
-  letter-spacing: -0.035em;
+.figures > .saving dd {
+  color: var(--positive);
 }
 .figures dd span {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
-}
-.figures > div:first-child dd span {
-  font-size: 16px;
 }
 .actions {
   display: flex;
@@ -373,24 +367,6 @@
 .mapsUnavailable {
   font-size: 12px;
 }
-.scheduleLine {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.45;
-}
-/* Estimated time at each point, right-aligned so the column reads like a timetable. */
-.stepTime {
-  color: var(--ink-2);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-.timelineSchool .stepTime {
-  color: var(--ink);
-  font-weight: 650;
-}
-
 /* Itinerary as a timeline: a rail joins the numbered stops and ends at the school squares. */
 .timeline {
   min-height: 0;
@@ -404,7 +380,7 @@
 .timeline li {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   min-height: 56px;
